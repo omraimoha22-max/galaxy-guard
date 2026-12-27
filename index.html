@@ -3,96 +3,328 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>حارس المجرة - فردي ولاعبان | Galaxy Guard</title>
+<title>حارس المجرة | Galaxy Guard</title>
 <style>
-  * { box-sizing: border-box; user-select: none; }
-  body { margin: 0; background: #050814; color: #fff; font-family: 'Segoe UI', Tahoma, sans-serif; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
-  canvas { display: block; background: radial-gradient(circle at center, #0f172a 0%, #020617 100%); box-shadow: 0 0 40px rgba(14, 165, 233, 0.25); }
-  #overlay { position: absolute; inset: 0; background: rgba(2, 6, 23, 0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; backdrop-filter: blur(6px); padding: 20px; }
-  h1 { font-size: 36px; margin: 0 0 6px; color: #38bdf8; text-shadow: 0 0 15px rgba(56, 189, 248, 0.6); }
-  p { color: #cbd5e1; font-size: 16px; max-width: 580px; line-height: 1.6; margin: 4px 0 10px; }
-  .mode-box { display: flex; gap: 10px; margin: 6px 0 10px; flex-wrap: wrap; justify-content: center; }
-  .mode-btn { padding: 9px 22px; font-size: 15px; font-weight: bold; color: #cbd5e1; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.2); border-radius: 30px; cursor: pointer; }
-  .mode-btn.active { color: #020617; background: linear-gradient(135deg, #38bdf8, #34d399); border-color: transparent; }
-  .controls-box { display: flex; gap: 14px; margin: 8px 0; flex-wrap: wrap; justify-content: center; }
-  .p-card { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 10px 18px; min-width: 225px; line-height: 1.65; font-size: 14px; }
-  .actions { display: flex; gap: 12px; align-items: center; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
-  #startBtn { padding: 13px 34px; font-size: 18px; font-weight: bold; color: #020617; background: linear-gradient(135deg, #38bdf8, #34d399); border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 0 20px rgba(56, 189, 248, 0.5); }
-  #shopToggleBtn, #langBtn { background: rgba(15, 23, 42, 0.92); color: #fff; border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 50px; cursor: pointer; padding: 10px 18px; font-size: 14px; font-weight: bold; }
-  #hud { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: bold; pointer-events: none; gap: 8px; flex-wrap: wrap; }
-  .hud-controls { pointer-events: auto; display: flex; gap: 8px; align-items: center; }
-  .badge { background: rgba(15, 23, 42, 0.82); padding: 7px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.15); }
-  .money-badge { color: #facc15; border-color: rgba(250, 204, 21, 0.45); }
-  .p1-text { color: #38bdf8; }
-  .p2-text { color: #34d399; }
+  :root {
+    --bg: #030712;
+    --panel: rgba(15, 23, 42, 0.92);
+    --border: rgba(148, 163, 184, 0.22);
+    --p1: #38bdf8;
+    --p2: #34d399;
+    --gold: #facc15;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: #f8fafc;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    background: radial-gradient(circle at 50% 35%, #0f172a 0%, #020617 100%);
+  }
 
-  #shopModal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: none; justify-content: center; align-items: center; z-index: 20; padding: 16px; backdrop-filter: blur(5px); }
-  .shop-panel { width: 100%; max-width: 680px; background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 20px; padding: 20px; box-shadow: 0 0 35px rgba(0, 0, 0, 0.6); }
-  .shop-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-  .weapon-card { background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-  .weapon-card.equipped { border-color: #34d399; }
-  .weapon-title { font-size: 16px; font-weight: bold; }
-  .weapon-desc { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
-  .weapon-price { font-size: 14px; font-weight: bold; color: #facc15; }
-  .weapon-btn { padding: 8px 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; background: #38bdf8; color: #020617; }
-  .weapon-btn.equip { background: #34d399; }
-  .weapon-btn.active { background: #1e293b; color: #34d399; border: 1px solid #34d399; cursor: default; }
-  .close-btn { padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: #1e293b; color: #fff; font-weight: bold; cursor: pointer; }
+  /* HUD Top Bar */
+  #hud {
+    position: fixed;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    z-index: 15;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    pointer-events: none;
+  }
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    pointer-events: none;
+  }
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .badge {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 13px;
+    font-size: 14px;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+  }
+  .p1-color { color: var(--p1); }
+  .p2-color { color: var(--p2); }
+  .gold-color { color: var(--gold); border-color: rgba(250, 204, 21, 0.4); }
+
+  .pill-btn {
+    background: var(--panel);
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .pill-btn:hover { transform: translateY(-1px); border-color: var(--p1); }
+  .pill-btn:active { transform: scale(0.97); }
+
+  /* Main Menu / Game Over Overlay */
+  #overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(2, 6, 23, 0.88);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    pointer-events: auto;
+  }
+  #overlay.hidden {
+    display: none;
+    pointer-events: none;
+  }
+  .menu-box {
+    width: 100%;
+    max-width: 640px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 26px 22px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(28px, 5vw, 40px);
+    color: var(--p1);
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
+  }
+  .subtitle {
+    margin: 0 0 16px;
+    color: #cbd5e1;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .mode-switch {
+    display: inline-flex;
+    gap: 10px;
+    background: rgba(2, 6, 23, 0.7);
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .mode-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 9px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    background: transparent;
+    color: #94a3b8;
+    transition: all 0.15s ease;
+  }
+  .mode-btn.active {
+    background: linear-gradient(135deg, var(--p1), var(--p2));
+    color: #020617;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+  }
+  .cards-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .info-card {
+    flex: 1 1 240px;
+    background: rgba(2, 6, 23, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #e2e8f0;
+  }
+  .menu-cta {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  #startBtn {
+    border: none;
+    border-radius: 999px;
+    padding: 13px 36px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #020617;
+    background: linear-gradient(135deg, var(--p1), var(--p2));
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+    transition: transform 0.15s ease;
+  }
+  #startBtn:hover { transform: scale(1.04); }
+  #startBtn:active { transform: scale(0.98); }
+
+  /* Shop Modal */
+  #shopModal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(2, 6, 23, 0.9);
+    backdrop-filter: blur(8px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    pointer-events: auto;
+  }
+  #shopModal.open { display: flex; }
+  .shop-box {
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #0f172a;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+  }
+  .shop-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
+  }
+  .w-card {
+    background: rgba(2, 6, 23, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .w-card.equipped { border-color: var(--p2); box-shadow: 0 0 15px rgba(52, 211, 153, 0.15); }
+  .w-name { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+  .w-desc { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+  .w-price { font-size: 14px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
+  .w-btn {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--p1);
+    color: #020617;
+  }
+  .w-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .w-btn.equip { background: var(--p2); }
+  .w-btn.active {
+    background: #1e293b;
+    color: var(--p2);
+    border: 1px solid var(--p2);
+    opacity: 1;
+    cursor: default;
+  }
 </style>
 </head>
 <body>
 
+<canvas id="game"></canvas>
+
 <div id="hud">
-  <div class="badge p1-text" id="hudP1"><span id="lblP1">اللاعب 1</span>: <span id="s1">0</span> | <span id="lblHp1">الدرع</span>: <span id="hp1">120%</span></div>
-  <div class="badge money-badge"><span id="lblMoney">الرصيد</span>: $<span id="money">0</span></div>
-  <div class="badge"><span id="lblBest">أعلى نتيجة</span>: <span id="best">0</span></div>
-  <div class="badge p2-text" id="hudP2" style="display:none;"><span id="lblP2">اللاعب 2</span>: <span id="s2">0</span> | <span id="lblHp2">الدرع</span>: <span id="hp2">100%</span></div>
-  <div class="hud-controls">
-    <button id="shopToggleBtn" type="button">المتجر (B)</button>
-    <button id="langBtn" type="button">English</button>
+  <div class="hud-group">
+    <div class="badge p1-color"><span id="lblP1">اللاعب 1</span>: <span id="s1">0</span> | <span id="lblHp1">الدرع</span>: <span id="hp1">120%</span></div>
+    <div class="badge gold-color"><span id="lblMoney">الرصيد</span>: $<span id="money">0</span></div>
+    <div class="badge"><span id="lblBest">أعلى نتيجة</span>: <span id="best">0</span></div>
+    <div class="badge p2-color" id="hudP2" style="display:none;"><span id="lblP2">اللاعب 2</span>: <span id="s2">0</span> | <span id="lblHp2">الدرع</span>: <span id="hp2">100%</span></div>
+  </div>
+  <div class="hud-actions">
+    <button class="pill-btn" id="shopBtn" type="button">المتجر (B)</button>
+    <button class="pill-btn" id="muteBtn" type="button">🔊</button>
+    <button class="pill-btn" id="langBtn" type="button">English</button>
   </div>
 </div>
 
-<canvas id="game"></canvas>
-
 <div id="overlay">
-  <h1 id="title">حارس المجرة</h1>
-  <p id="desc">حطّم النيازك لجمع المال (صغير 1$، كبير 5$) واشتري أسلحة أقوى!</p>
+  <div class="menu-box">
+    <h1 id="title">حارس المجرة</h1>
+    <p class="subtitle" id="desc">حطّم النيازك لجمع المال (صغير $1، كبير $5) واشترِ أسلحة أقوى!</p>
 
-  <div class="mode-box">
-    <button id="mode1Btn" type="button" class="mode-btn active">فردي (1P)</button>
-    <button id="mode2Btn" type="button" class="mode-btn">لاعبان (2P)</button>
-  </div>
-
-  <div class="controls-box">
-    <div class="p-card" id="card1">
-      <strong class="p1-text" id="c1Title">اللاعب 1 (الأزرق)</strong><br>
-      <span id="c1Move">الحركة: الأسهم يمين / يسار أو A / D</span><br>
-      <span id="c1Fire">الإطلاق: Space أو Enter أو السهم للأعلى</span>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="mode1Btn" type="button">فردي (1P)</button>
+      <button class="mode-btn" id="mode2Btn" type="button">لاعبان (2P)</button>
     </div>
-    <div class="p-card" id="card2" style="display:none;">
-      <strong class="p2-text" id="c2Title">اللاعب 2 (الأخضر)</strong><br>
-      <span id="c2Move">الحركة: A / D</span><br>
-      <span id="c2Fire">الإطلاق: Space أو W</span>
-    </div>
-  </div>
 
-  <div class="actions">
-    <button id="startBtn" type="button">ابدأ المعركة</button>
+    <div class="cards-row">
+      <div class="info-card">
+        <strong class="p1-color" id="c1Title">اللاعب 1 (الأزرق)</strong><br>
+        <span id="c1Move">الحركة: الأسهم يمين / يسار أو A / D</span><br>
+        <span id="c1Fire">الإطلاق: Space أو Enter أو السهم للأعلى</span>
+      </div>
+      <div class="info-card" id="card2" style="display:none;">
+        <strong class="p2-color" id="c2Title">اللاعب 2 (الأخضر)</strong><br>
+        <span id="c2Move">الحركة: A / D</span><br>
+        <span id="c2Fire">الإطلاق: Space أو W</span>
+      </div>
+    </div>
+
+    <div class="menu-cta">
+      <button id="startBtn" type="button">ابدأ المعركة</button>
+      <button class="pill-btn" id="menuShopBtn" type="button">متجر الأسلحة</button>
+    </div>
   </div>
 </div>
 
 <div id="shopModal">
-  <div class="shop-panel">
-    <div class="shop-header">
+  <div class="shop-box">
+    <div class="shop-top">
       <div>
         <strong id="shopTitle" style="font-size:20px; color:#38bdf8;">متجر الأسلحة</strong>
-        <div style="font-size:13px; color:#94a3b8;" id="shopHint">النيزك الصغير = 1$ \vert{} النيزك الكبير = 5$</div>
+        <div id="shopHint" style="font-size:13px; color:#94a3b8;">النيزك الصغير = $1 | النيزك الكبير = $5</div>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
-        <span class="badge money-badge"><span id="shopMoneyLbl">الرصيد</span>: $<span id="shopMoney">0</span></span>
-        <button class="close-btn" id="closeShopBtn" type="button">إغلاق</button>
+        <span class="badge gold-color"><span id="shopMoneyLbl">الرصيد</span>: $<span id="shopMoney">0</span></span>
+        <button class="pill-btn" id="closeShopBtn" type="button">إغلاق</button>
       </div>
     </div>
     <div class="shop-grid" id="shopGrid"></div>
@@ -100,338 +332,38 @@
 </div>
 
 <script>
-const WEAPONS = [
-  { id: "basic", price: 0, cooldown: 180, color: null, arName: "طلقة عادية", enName: "Basic Shot", arDesc: "طلقة واحدة متوازنة وسريعة.", enDesc: "Balanced single plasma shot." },
-  { id: "triple", price: 50, cooldown: 210, color: "#38bdf8", arName: "طلقة ثلاثية", enName: "Triple Shot", arDesc: "3 طلقات مروحية لتغطية واسعة.", enDesc: "3-way spread shot for wider coverage." },
-  { id: "fire", price: 100, cooldown: 200, color: "#fb923c", arName: "طلقة نارية", enName: "Fire Shot", arDesc: "قذائف نارية بضرر مضاعف (2).", enDesc: "Burning shells with double damage (2)." },
-  { id: "pierce", price: 180, cooldown: 230, color: "#c084fc", arName: "ليزر خارق", enName: "Piercing Laser", arDesc: "تخترق النيازك وتصيب أكثر من هدف.", enDesc: "Pierces through meteors in a line." },
-  { id: "storm", price: 260, cooldown: 165, color: "#facc15", arName: "عاصفة بلازما", enName: "Plasma Storm", arDesc: "5 طلقات متسارعة بقوة نارية عالية.", enDesc: "5-way rapid storm with high firepower." }
-];
+(function () {
+  "use strict";
 
-const I18N = {
-  ar: {
-    dir: "rtl", lang: "ar", toggleLabel: "English",
-    pageTitle: "حارس المجرة - فردي ولاعبان | Galaxy Guard",
-    mode1: "فردي (1P)", mode2: "لاعبان (2P)",
-    soloPlayer: "اللاعب", p1: "اللاعب 1", p2: "اللاعب 2",
-    shield: "الدرع", destroyed: "مدمّر", best: "أعلى نتيجة", money: "الرصيد",
-    shopBtn: "المتجر (B)", shopTitle: "متجر الأسلحة",
-    shopHint: "النيزك الصغير = 1$ \vert{} النيزك الكبير = 5$",
-    closeShop: "إغلاق", buy: "شراء", equip: "تجهيز", equipped: "مجهّز", free: "مجاني",
-    menuTitle1P: "حارس المجرة - فردي", menuTitle2P: "حارس المجرة - لاعبان",
-    menuDesc1P: "اجمع المال من النيازك (صغير 1$، كبير 5$) واشترِ أسلحة أقوى!",
-    menuDesc2P: "تعاونا أو تنافسا واجمعا المال لشراء أسلحة متطورة!",
-    soloCardTitle: "التحكم (المركبة الزرقاء)",
-    soloMove: "الحركة: الأسهم يمين / يسار أو A / D",
-    soloFire: "الإطلاق: Space أو Enter أو W / السهم للأعلى",
-    c1Title: "اللاعب 1 (الأزرق)", c1Move: "الحركة: الأسهم يمين / يسار", c1Fire: "الإطلاق: Enter أو السهم للأعلى",
-    c2Title: "اللاعب 2 (الأخضر)", c2Move: "الحركة: A / D", c2Fire: "الإطلاق: Space أو W",
-    start: "ابدأ المعركة", restart: "جولة جديدة",
-    soloOver: "انتهت الجولة!",
-    soloSummary: (s, b, m) => `نقاطك: ${s} | أعلى نتيجة: ${b} | رصيدك: $${m}`,
-    draw: "تعادل بين اللاعبين!", win1: "الفائز: اللاعب 1 (الأزرق)!", win2: "الفائز: اللاعب 2 (الأخضر)!",
-    summary2P: (s1, s2, m) => `اللاعب 1: ${s1} | اللاعب 2: ${s2} | الرصيد المشترك: $${m}`
-  },
-  en: {
-    dir: "ltr", lang: "en", toggleLabel: "العربية",
-    pageTitle: "Galaxy Guard - 1P & 2P | حارس المجرة",
-    mode1: "Solo (1P)", mode2: "2 Players (2P)",
-    soloPlayer: "Player", p1: "Player 1", p2: "Player 2",
-    shield: "Shield", destroyed: "Destroyed", best: "Best", money: "Money",
-    shopBtn: "Shop (B)", shopTitle: "Weapons Shop",
-    shopHint: "Small meteor = $1 | Large meteor = $5",
-    closeShop: "Close", buy: "Buy", equip: "Equip", equipped: "Equipped", free: "Free",
-    menuTitle1P: "Galaxy Guard - Solo", menuTitle2P: "Galaxy Guard - 2 Players",
-    menuDesc1P: "Earn cash from meteors ($1 small, $5 large) and unlock stronger weapons!",
-    menuDesc2P: "Team up or compete and spend shared cash on upgrades!",
-    soloCardTitle: "Controls (Blue Ship)",
-    soloMove: "Move: Left / Right Arrows or A / D",
-    soloFire: "Fire: Space, Enter, W, or Up Arrow",
-    c1Title: "Player 1 (Blue)", c1Move: "Move: Left / Right Arrows", c1Fire: "Fire: Enter or Up Arrow",
-    c2Title: "Player 2 (Green)", c2Move: "Move: A / D", c2Fire: "Fire: Space or W",
-    start: "Start Battle", restart: "Play Again",
-    soloOver: "Game Over!",
-    soloSummary: (s, b, m) => `Score: ${s} | Best: ${b} | Cash: $${m}`,
-    draw: "Draw between players!", win1: "Winner: Player 1 (Blue)!", win2: "Winner: Player 2 (Green)!",
-    summary2P: (s1, s2, m) => `P1: ${s1} | P2: ${s2} | Shared Cash: $${m}`
-  }
-};
-
-let currentLang = localStorage.getItem("galaxy_lang") === "en" ? "en" : "ar";
-let gameMode = localStorage.getItem("galaxy_mode") === "2p" ? "2p" : "1p";
-let state = "menu";
-let shopOpen = false;
-
-let money = Number(localStorage.getItem("galaxy_money") || 0);
-let ownedWeapons = JSON.parse(localStorage.getItem("galaxy_owned_weapons") || '["basic"]');
-if (!ownedWeapons.includes("basic")) ownedWeapons.push("basic");
-let equippedWeapon = localStorage.getItem("galaxy_equipped_weapon") || "basic";
-if (!ownedWeapons.includes(equippedWeapon)) equippedWeapon = "basic";
-
-let best1P = Number(localStorage.getItem("space_1p_best") || 0);
-let best2P = Number(localStorage.getItem("space_2p_best") || 0);
-
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
-const overlay = document.getElementById("overlay");
-const shopModal = document.getElementById("shopModal");
-const shopGrid = document.getElementById("shopGrid");
-const startBtn = document.getElementById("startBtn");
-const shopToggleBtn = document.getElementById("shopToggleBtn");
-const closeShopBtn = document.getElementById("closeShopBtn");
-const langBtn = document.getElementById("langBtn");
-const mode1Btn = document.getElementById("mode1Btn");
-const mode2Btn = document.getElementById("mode2Btn");
-const hudP2 = document.getElementById("hudP2");
-const card2 = document.getElementById("card2");
-const s1El = document.getElementById("s1");
-const s2El = document.getElementById("s2");
-const hp1El = document.getElementById("hp1");
-const hp2El = document.getElementById("hp2");
-const moneyEl = document.getElementById("money");
-const shopMoneyEl = document.getElementById("shopMoney");
-const bestEl = document.getElementById("best");
-
-function getWeapon() {
-  return WEAPONS.find(w => w.id === equippedWeapon) || WEAPONS[0];
-}
-
-function saveEconomy() {
-  localStorage.setItem("galaxy_money", money);
-  localStorage.setItem("galaxy_owned_weapons", JSON.stringify(ownedWeapons));
-  localStorage.setItem("galaxy_equipped_weapon", equippedWeapon);
-}
-
-function getActiveBest() {
-  return gameMode === "1p" ? best1P : best2P;
-}
-
-function saveActiveBest(score) {
-  if (gameMode === "1p" && score > best1P) {
-    best1P = score;
-    localStorage.setItem("space_1p_best", best1P);
-  } else if (gameMode === "2p" && score > best2P) {
-    best2P = score;
-    localStorage.setItem("space_2p_best", best2P);
-  }
-  bestEl.textContent = getActiveBest();
-}
-
-function renderShop() {
-  const t = I18N[currentLang];
-  document.getElementById("shopTitle").textContent = t.shopTitle;
-  document.getElementById("shopHint").textContent = t.shopHint;
-  document.getElementById("shopMoneyLbl").textContent = t.money;
-  document.getElementById("closeShopBtn").textContent = t.closeShop;
-  shopMoneyEl.textContent = money;
-
-  shopGrid.innerHTML = "";
-  WEAPONS.forEach(w => {
-    const owned = ownedWeapons.includes(w.id);
-    const active = equippedWeapon === w.id;
-    const card = document.createElement("div");
-    card.className = "weapon-card" + (active ? " equipped" : "");
-
-    const name = currentLang === "ar" ? w.arName : w.enName;
-    const desc = currentLang === "ar" ? w.arDesc : w.enDesc;
-    const priceText = w.price === 0 ? t.free : `$${w.price}`;
-
-    let btnText = t.buy;
-    let btnClass = "weapon-btn";
-    let disabled = money < w.price;
-    if (active) {
-      btnText = t.equipped;
-      btnClass = "weapon-btn active";
-      disabled = true;
-    } else if (owned) {
-      btnText = t.equip;
-      btnClass = "weapon-btn equip";
-      disabled = false;
+  // Safe Storage Helpers
+  function readStore(key, fallback) {
+    try {
+      const val = window.localStorage.getItem(key);
+      return val === null ? fallback : val;
+    } catch (_) {
+      return fallback;
     }
-
-    card.innerHTML = `
-      <div>
-        <div class="weapon-title">${name}</div>
-        <div class="weapon-desc">${desc}</div>
-      </div>
-      <div>
-        <div class="weapon-price">${priceText}</div>
-        <button class="${btnClass}" type="button" ${disabled ? "disabled" : ""}>${btnText}</button>
-      </div>
-    `;
-
-    const btn = card.querySelector("button");
-    btn.addEventListener("click", () => {
-      if (owned) {
-        equippedWeapon = w.id;
-        saveEconomy();
-        renderShop();
-      } else if (money >= w.price) {
-        money -= w.price;
-        ownedWeapons.push(w.id);
-        equippedWeapon = w.id;
-        saveEconomy();
-        updateMoneyHUD();
-        renderShop();
-      }
-    });
-    shopGrid.appendChild(card);
-  });
-}
-
-function setShopOpen(open) {
-  shopOpen = open;
-  shopModal.style.display = open ? "flex" : "none";
-  if (open) renderShop();
-}
-
-function updateMoneyHUD() {
-  moneyEl.textContent = money;
-  shopMoneyEl.textContent = money;
-}
-
-function applyUI() {
-  const t = I18N[currentLang];
-  document.documentElement.lang = t.lang;
-  document.documentElement.dir = t.dir;
-  document.title = t.pageTitle;
-  langBtn.textContent = t.toggleLabel;
-  shopToggleBtn.textContent = t.shopBtn;
-
-  mode1Btn.textContent = t.mode1;
-  mode2Btn.textContent = t.mode2;
-  mode1Btn.classList.toggle("active", gameMode === "1p");
-  mode2Btn.classList.toggle("active", gameMode === "2p");
-
-  hudP2.style.display = gameMode === "2p" ? "block" : "none";
-  card2.style.display = gameMode === "2p" ? "block" : "none";
-
-  document.getElementById("lblP1").textContent = gameMode === "1p" ? t.soloPlayer : t.p1;
-  document.getElementById("lblP2").textContent = t.p2;
-  document.getElementById("lblHp1").textContent = t.shield;
-  document.getElementById("lblHp2").textContent = t.shield;
-  document.getElementById("lblBest").textContent = t.best;
-  document.getElementById("lblMoney").textContent = t.money;
-  bestEl.textContent = getActiveBest();
-  updateMoneyHUD();
-
-  if (gameMode === "1p") {
-    document.getElementById("c1Title").textContent = t.soloCardTitle;
-    document.getElementById("c1Move").textContent = t.soloMove;
-    document.getElementById("c1Fire").textContent = t.soloFire;
-  } else {
-    document.getElementById("c1Title").textContent = t.c1Title;
-    document.getElementById("c1Move").textContent = t.c1Move;
-    document.getElementById("c1Fire").textContent = t.c1Fire;
-    document.getElementById("c2Title").textContent = t.c2Title;
-    document.getElementById("c2Move").textContent = t.c2Move;
-    document.getElementById("c2Fire").textContent = t.c2Fire;
   }
 
-  if (state === "menu") {
-    document.getElementById("title").textContent = gameMode === "1p" ? t.menuTitle1P : t.menuTitle2P;
-    document.getElementById("desc").textContent = gameMode === "1p" ? t.menuDesc1P : t.menuDesc2P;
-    startBtn.textContent = t.start;
-    hp1El.textContent = gameMode === "1p" ? "120%" : "100%";
-  } else if (state === "gameover" && players.length > 0) {
-    if (gameMode === "1p") {
-      document.getElementById("title").textContent = t.soloOver;
-      document.getElementById("desc").textContent = t.soloSummary(players[0].score, best1P, money);
-    } else if (players.length === 2) {
-      const [p1, p2] = players;
-      let winnerText = t.draw;
-      if (p1.score > p2.score) winnerText = t.win1;
-      else if (p2.score > p1.score) winnerText = t.win2;
-      document.getElementById("title").textContent = winnerText;
-      document.getElementById("desc").textContent = t.summary2P(p1.score, p2.score, money);
+  function writeStore(key, val) {
+    try {
+      window.localStorage.setItem(key, String(val));
+    } catch (_) {}
+  }
+
+  function readJSONStore(key, fallback) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length ? parsed : fallback;
+    } catch (_) {
+      return fallback;
     }
-    startBtn.textContent = t.restart;
   }
 
-  if (shopOpen) renderShop();
-  if (players.length > 0) updateHUD();
-}
-
-mode1Btn.addEventListener("click", () => {
-  gameMode = "1p";
-  localStorage.setItem("galaxy_mode", "1p");
-  if (state === "gameover") state = "menu";
-  applyUI();
-});
-
-mode2Btn.addEventListener("click", () => {
-  gameMode = "2p";
-  localStorage.setItem("galaxy_mode", "2p");
-  if (state === "gameover") state = "menu";
-  applyUI();
-});
-
-langBtn.addEventListener("click", () => {
-  currentLang = currentLang === "ar" ? "en" : "ar";
-  localStorage.setItem("galaxy_lang", currentLang);
-  applyUI();
-});
-
-shopToggleBtn.addEventListener("click", () => setShopOpen(!shopOpen));
-closeShopBtn.addEventListener("click", () => setShopOpen(false));
-
-function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
-window.addEventListener("resize", resize);
-resize();
-
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-function playSound(freq, type, duration) {
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + duration);
-  gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + duration);
-}
-
-let players = [];
-let bullets = [];
-let enemies = [];
-let particles = [];
-let stars = Array.from({ length: 85 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, s: Math.random() * 2 + 1 }));
-let keys = {};
-let spawnTimer = null;
-
-window.addEventListener("keydown", e => {
-  keys[e.code] = true;
-  if (e.code === "KeyB") setShopOpen(!shopOpen);
-  if (e.code === "Escape" && shopOpen) setShopOpen(false);
-});
-window.addEventListener("keyup", e => keys[e.code] = false);
-
-function shoot(p) {
-  if (!p.alive || shopOpen) return;
-  const w = getWeapon();
-  const now = Date.now();
-  if (now - p.lastShot < w.cooldown) return;
-  p.lastShot = now;
-
-  const color = w.color || p.color;
-  const baseY = p.y - 26;
-
-  if (w.id === "basic") {
-    bullets.push({ x: p.x, y: baseY, vx: 0, vy: -13, dmg: 1, pierce: false, hitIds: new Set(), owner: p.id, color });
-  } else if (w.id === "triple") {
-    [-0.18, 0, 0.18].forEach(ang => {
-      bullets.push({ x: p.x, y: baseY, vx: Math.sin(ang) * 13, vy: -Math.cos(ang) * 13, dmg: 1, pierce: false, hitIds: new Set(), owner: p.id, color });
-    });
-  } else if (w.id === "fire") {
-    [-5, 5].forEach(offset => {
-      bullets.push({ x: p.x + offset, y: baseY, vx: 0, vy: -14, dmg: 2, pierce: false, hitIds: new Set(), owner: p.id, color });
-    });
-  } else if (w.id === "pierce") {
-    bullets.push({ x: p.x, y: base
+  // Weapons Configuration
+  const WEAPONS = [
+    { id: "basic", price: 0, cooldown: 175, color: null, arName: "طلقة عادية", enName: "Basic Shot", arDesc: "شعاع واحد سريع ومتوازن.", enDesc: "Balanced single plasma shot." },
+    { id: "triple", price: 50, cooldown: 205, color: "#38bdf8", arName: "طلقة ثلاثية", enName: "Triple Shot", arDesc: "3 طلقات مروحية لتغطية مساحة أوسع.", enDesc: "3-way spread shot for wider coverage." },
+    { id: "fire", price: 100, cooldown: 195, color: "#fb923c", arName: "طلقة نارية", enName: "Fire Shot", arDesc: "قذائف نارية مزدوجة بضرر مضاعف (2).", enDesc: "Twin burning shells with double damage (2)."

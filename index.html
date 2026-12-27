@@ -3,44 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>حارس المجرة - فردي ولاعبان | Galaxy Guard - 1P & 2P</title>
+<title>حارس المجرة - فردي ولاعبان | Galaxy Guard</title>
 <style>
   * { box-sizing: border-box; user-select: none; }
   body { margin: 0; background: #050814; color: #fff; font-family: 'Segoe UI', Tahoma, sans-serif; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
   canvas { display: block; background: radial-gradient(circle at center, #0f172a 0%, #020617 100%); box-shadow: 0 0 40px rgba(14, 165, 233, 0.25); }
   #overlay { position: absolute; inset: 0; background: rgba(2, 6, 23, 0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; backdrop-filter: blur(6px); padding: 20px; }
-  h1 { font-size: 38px; margin: 0 0 8px; color: #38bdf8; text-shadow: 0 0 15px rgba(56, 189, 248, 0.6); }
-  p { color: #cbd5e1; font-size: 17px; max-width: 560px; line-height: 1.6; margin: 6px 0 12px; }
-  .mode-box { display: flex; gap: 12px; margin: 8px 0 14px; flex-wrap: wrap; justify-content: center; }
-  .mode-btn { padding: 10px 24px; font-size: 16px; font-weight: bold; color: #cbd5e1; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.2); border-radius: 30px; cursor: pointer; box-shadow: none; transition: all 0.15s; }
-  .mode-btn.active { color: #020617; background: linear-gradient(135deg, #38bdf8, #34d399); border-color: transparent; box-shadow: 0 0 15px rgba(56, 189, 248, 0.45); }
-  .controls-box { display: flex; gap: 18px; margin: 10px 0; flex-wrap: wrap; justify-content: center; }
-  .p-card { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 12px 20px; min-width: 230px; line-height: 1.7; }
-  .actions { display: flex; gap: 12px; align-items: center; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
-  #startBtn { padding: 14px 38px; font-size: 19px; font-weight: bold; color: #020617; background: linear-gradient(135deg, #38bdf8, #34d399); border: none; border-radius: 50px; cursor: pointer; transition: transform 0.15s; box-shadow: 0 0 20px rgba(56, 189, 248, 0.5); }
-  #startBtn:hover { transform: scale(1.05); }
-  #langBtn { background: rgba(15, 23, 42, 0.9); color: #fff; border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 50px; cursor: pointer; padding: 10px 20px; font-size: 15px; font-weight: bold; }
-  #hud { position: absolute; top: 15px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; pointer-events: none; gap: 10px; flex-wrap: wrap; }
-  .hud-lang { pointer-events: auto; }
-  .badge { background: rgba(15, 23, 42, 0.78); padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.15); }
+  h1 { font-size: 36px; margin: 0 0 6px; color: #38bdf8; text-shadow: 0 0 15px rgba(56, 189, 248, 0.6); }
+  p { color: #cbd5e1; font-size: 16px; max-width: 580px; line-height: 1.6; margin: 4px 0 10px; }
+  .mode-box { display: flex; gap: 10px; margin: 6px 0 10px; flex-wrap: wrap; justify-content: center; }
+  .mode-btn { padding: 9px 22px; font-size: 15px; font-weight: bold; color: #cbd5e1; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.2); border-radius: 30px; cursor: pointer; }
+  .mode-btn.active { color: #020617; background: linear-gradient(135deg, #38bdf8, #34d399); border-color: transparent; }
+  .controls-box { display: flex; gap: 14px; margin: 8px 0; flex-wrap: wrap; justify-content: center; }
+  .p-card { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 10px 18px; min-width: 225px; line-height: 1.65; font-size: 14px; }
+  .actions { display: flex; gap: 12px; align-items: center; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+  #startBtn { padding: 13px 34px; font-size: 18px; font-weight: bold; color: #020617; background: linear-gradient(135deg, #38bdf8, #34d399); border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 0 20px rgba(56, 189, 248, 0.5); }
+  #shopToggleBtn, #langBtn { background: rgba(15, 23, 42, 0.92); color: #fff; border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 50px; cursor: pointer; padding: 10px 18px; font-size: 14px; font-weight: bold; }
+  #hud { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: bold; pointer-events: none; gap: 8px; flex-wrap: wrap; }
+  .hud-controls { pointer-events: auto; display: flex; gap: 8px; align-items: center; }
+  .badge { background: rgba(15, 23, 42, 0.82); padding: 7px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.15); }
+  .money-badge { color: #facc15; border-color: rgba(250, 204, 21, 0.45); }
   .p1-text { color: #38bdf8; }
   .p2-text { color: #34d399; }
+
+  #shopModal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: none; justify-content: center; align-items: center; z-index: 20; padding: 16px; backdrop-filter: blur(5px); }
+  .shop-panel { width: 100%; max-width: 680px; background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 20px; padding: 20px; box-shadow: 0 0 35px rgba(0, 0, 0, 0.6); }
+  .shop-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .weapon-card { background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+  .weapon-card.equipped { border-color: #34d399; }
+  .weapon-title { font-size: 16px; font-weight: bold; }
+  .weapon-desc { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+  .weapon-price { font-size: 14px; font-weight: bold; color: #facc15; }
+  .weapon-btn { padding: 8px 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; background: #38bdf8; color: #020617; }
+  .weapon-btn.equip { background: #34d399; }
+  .weapon-btn.active { background: #1e293b; color: #34d399; border: 1px solid #34d399; cursor: default; }
+  .close-btn { padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: #1e293b; color: #fff; font-weight: bold; cursor: pointer; }
 </style>
 </head>
 <body>
 
 <div id="hud">
   <div class="badge p1-text" id="hudP1"><span id="lblP1">اللاعب 1</span>: <span id="s1">0</span> | <span id="lblHp1">الدرع</span>: <span id="hp1">120%</span></div>
+  <div class="badge money-badge"><span id="lblMoney">الرصيد</span>: $<span id="money">0</span></div>
   <div class="badge"><span id="lblBest">أعلى نتيجة</span>: <span id="best">0</span></div>
   <div class="badge p2-text" id="hudP2" style="display:none;"><span id="lblP2">اللاعب 2</span>: <span id="s2">0</span> | <span id="lblHp2">الدرع</span>: <span id="hp2">100%</span></div>
-  <div class="hud-lang"><button id="langBtn" type="button">English</button></div>
+  <div class="hud-controls">
+    <button id="shopToggleBtn" type="button">المتجر (B)</button>
+    <button id="langBtn" type="button">English</button>
+  </div>
 </div>
 
 <canvas id="game"></canvas>
 
 <div id="overlay">
   <h1 id="title">حارس المجرة</h1>
-  <p id="desc">اختر طور اللعب ودافع عن المجرة ضد موجات النيازك!</p>
+  <p id="desc">حطّم النيازك لجمع المال (صغير 1$، كبير 5$) واشتري أسلحة أقوى!</p>
 
   <div class="mode-box">
     <button id="mode1Btn" type="button" class="mode-btn active">فردي (1P)</button>
@@ -65,83 +83,90 @@
   </div>
 </div>
 
+<div id="shopModal">
+  <div class="shop-panel">
+    <div class="shop-header">
+      <div>
+        <strong id="shopTitle" style="font-size:20px; color:#38bdf8;">متجر الأسلحة</strong>
+        <div style="font-size:13px; color:#94a3b8;" id="shopHint">النيزك الصغير = 1$ \vert{} النيزك الكبير = 5$</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="badge money-badge"><span id="shopMoneyLbl">الرصيد</span>: $<span id="shopMoney">0</span></span>
+        <button class="close-btn" id="closeShopBtn" type="button">إغلاق</button>
+      </div>
+    </div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+</div>
+
 <script>
+const WEAPONS = [
+  { id: "basic", price: 0, cooldown: 180, color: null, arName: "طلقة عادية", enName: "Basic Shot", arDesc: "طلقة واحدة متوازنة وسريعة.", enDesc: "Balanced single plasma shot." },
+  { id: "triple", price: 50, cooldown: 210, color: "#38bdf8", arName: "طلقة ثلاثية", enName: "Triple Shot", arDesc: "3 طلقات مروحية لتغطية واسعة.", enDesc: "3-way spread shot for wider coverage." },
+  { id: "fire", price: 100, cooldown: 200, color: "#fb923c", arName: "طلقة نارية", enName: "Fire Shot", arDesc: "قذائف نارية بضرر مضاعف (2).", enDesc: "Burning shells with double damage (2)." },
+  { id: "pierce", price: 180, cooldown: 230, color: "#c084fc", arName: "ليزر خارق", enName: "Piercing Laser", arDesc: "تخترق النيازك وتصيب أكثر من هدف.", enDesc: "Pierces through meteors in a line." },
+  { id: "storm", price: 260, cooldown: 165, color: "#facc15", arName: "عاصفة بلازما", enName: "Plasma Storm", arDesc: "5 طلقات متسارعة بقوة نارية عالية.", enDesc: "5-way rapid storm with high firepower." }
+];
+
 const I18N = {
   ar: {
-    dir: "rtl",
-    lang: "ar",
-    toggleLabel: "English",
+    dir: "rtl", lang: "ar", toggleLabel: "English",
     pageTitle: "حارس المجرة - فردي ولاعبان | Galaxy Guard",
-    mode1: "فردي (1P)",
-    mode2: "لاعبان (2P)",
-    soloPlayer: "اللاعب",
-    p1: "اللاعب 1",
-    p2: "اللاعب 2",
-    shield: "الدرع",
-    destroyed: "مدمّر",
-    best: "أعلى نتيجة",
-    menuTitle1P: "حارس المجرة - فردي",
-    menuTitle2P: "حارس المجرة - لاعبان",
-    menuDesc1P: "واجه موجات النيازك بمفردك وحقّق أعلى رقم قياسي!",
-    menuDesc2P: "تعاونا أو تنافسا على تدمير أكبر عدد من النيازك!",
+    mode1: "فردي (1P)", mode2: "لاعبان (2P)",
+    soloPlayer: "اللاعب", p1: "اللاعب 1", p2: "اللاعب 2",
+    shield: "الدرع", destroyed: "مدمّر", best: "أعلى نتيجة", money: "الرصيد",
+    shopBtn: "المتجر (B)", shopTitle: "متجر الأسلحة",
+    shopHint: "النيزك الصغير = 1$ \vert{} النيزك الكبير = 5$",
+    closeShop: "إغلاق", buy: "شراء", equip: "تجهيز", equipped: "مجهّز", free: "مجاني",
+    menuTitle1P: "حارس المجرة - فردي", menuTitle2P: "حارس المجرة - لاعبان",
+    menuDesc1P: "اجمع المال من النيازك (صغير 1$، كبير 5$) واشترِ أسلحة أقوى!",
+    menuDesc2P: "تعاونا أو تنافسا واجمعا المال لشراء أسلحة متطورة!",
     soloCardTitle: "التحكم (المركبة الزرقاء)",
     soloMove: "الحركة: الأسهم يمين / يسار أو A / D",
     soloFire: "الإطلاق: Space أو Enter أو W / السهم للأعلى",
-    c1Title: "اللاعب 1 (الأزرق)",
-    c1Move: "الحركة: الأسهم يمين / يسار",
-    c1Fire: "الإطلاق: Enter أو السهم للأعلى",
-    c2Title: "اللاعب 2 (الأخضر)",
-    c2Move: "الحركة: A / D",
-    c2Fire: "الإطلاق: Space أو W",
-    start: "ابدأ المعركة",
-    restart: "جولة جديدة",
+    c1Title: "اللاعب 1 (الأزرق)", c1Move: "الحركة: الأسهم يمين / يسار", c1Fire: "الإطلاق: Enter أو السهم للأعلى",
+    c2Title: "اللاعب 2 (الأخضر)", c2Move: "الحركة: A / D", c2Fire: "الإطلاق: Space أو W",
+    start: "ابدأ المعركة", restart: "جولة جديدة",
     soloOver: "انتهت الجولة!",
-    soloSummary: (s, b) => `نقاطك: ${s}  |  أعلى نتيجة (فردي): ${b}`,
-    draw: "تعادل بين اللاعبين!",
-    win1: "الفائز: اللاعب 1 (الأزرق)!",
-    win2: "الفائز: اللاعب 2 (الأخضر)!",
-    summary2P: (s1, s2) => `اللاعب 1: ${s1} نقطة  |  اللاعب 2: ${s2} نقطة`
+    soloSummary: (s, b, m) => `نقاطك: ${s} | أعلى نتيجة: ${b} | رصيدك: $${m}`,
+    draw: "تعادل بين اللاعبين!", win1: "الفائز: اللاعب 1 (الأزرق)!", win2: "الفائز: اللاعب 2 (الأخضر)!",
+    summary2P: (s1, s2, m) => `اللاعب 1: ${s1} | اللاعب 2: ${s2} | الرصيد المشترك: $${m}`
   },
   en: {
-    dir: "ltr",
-    lang: "en",
-    toggleLabel: "العربية",
+    dir: "ltr", lang: "en", toggleLabel: "العربية",
     pageTitle: "Galaxy Guard - 1P & 2P | حارس المجرة",
-    mode1: "Solo (1P)",
-    mode2: "2 Players (2P)",
-    soloPlayer: "Player",
-    p1: "Player 1",
-    p2: "Player 2",
-    shield: "Shield",
-    destroyed: "Destroyed",
-    best: "Best",
-    menuTitle1P: "Galaxy Guard - Solo",
-    menuTitle2P: "Galaxy Guard - 2 Players",
-    menuDesc1P: "Survive waves of meteors solo and beat your high score!",
-    menuDesc2P: "Team up or compete to destroy the most meteors!",
+    mode1: "Solo (1P)", mode2: "2 Players (2P)",
+    soloPlayer: "Player", p1: "Player 1", p2: "Player 2",
+    shield: "Shield", destroyed: "Destroyed", best: "Best", money: "Money",
+    shopBtn: "Shop (B)", shopTitle: "Weapons Shop",
+    shopHint: "Small meteor = $1 | Large meteor = $5",
+    closeShop: "Close", buy: "Buy", equip: "Equip", equipped: "Equipped", free: "Free",
+    menuTitle1P: "Galaxy Guard - Solo", menuTitle2P: "Galaxy Guard - 2 Players",
+    menuDesc1P: "Earn cash from meteors ($1 small, $5 large) and unlock stronger weapons!",
+    menuDesc2P: "Team up or compete and spend shared cash on upgrades!",
     soloCardTitle: "Controls (Blue Ship)",
     soloMove: "Move: Left / Right Arrows or A / D",
     soloFire: "Fire: Space, Enter, W, or Up Arrow",
-    c1Title: "Player 1 (Blue)",
-    c1Move: "Move: Left / Right Arrows",
-    c1Fire: "Fire: Enter or Up Arrow",
-    c2Title: "Player 2 (Green)",
-    c2Move: "Move: A / D",
-    c2Fire: "Fire: Space or W",
-    start: "Start Battle",
-    restart: "Play Again",
+    c1Title: "Player 1 (Blue)", c1Move: "Move: Left / Right Arrows", c1Fire: "Fire: Enter or Up Arrow",
+    c2Title: "Player 2 (Green)", c2Move: "Move: A / D", c2Fire: "Fire: Space or W",
+    start: "Start Battle", restart: "Play Again",
     soloOver: "Game Over!",
-    soloSummary: (s, b) => `Your Score: ${s}  |  Best (Solo): ${b}`,
-    draw: "Draw between players!",
-    win1: "Winner: Player 1 (Blue)!",
-    win2: "Winner: Player 2 (Green)!",
-    summary2P: (s1, s2) => `Player 1: ${s1} pts  |  Player 2: ${s2} pts`
+    soloSummary: (s, b, m) => `Score: ${s} | Best: ${b} | Cash: $${m}`,
+    draw: "Draw between players!", win1: "Winner: Player 1 (Blue)!", win2: "Winner: Player 2 (Green)!",
+    summary2P: (s1, s2, m) => `P1: ${s1} | P2: ${s2} | Shared Cash: $${m}`
   }
 };
 
 let currentLang = localStorage.getItem("galaxy_lang") === "en" ? "en" : "ar";
 let gameMode = localStorage.getItem("galaxy_mode") === "2p" ? "2p" : "1p";
 let state = "menu";
+let shopOpen = false;
+
+let money = Number(localStorage.getItem("galaxy_money") || 0);
+let ownedWeapons = JSON.parse(localStorage.getItem("galaxy_owned_weapons") || '["basic"]');
+if (!ownedWeapons.includes("basic")) ownedWeapons.push("basic");
+let equippedWeapon = localStorage.getItem("galaxy_equipped_weapon") || "basic";
+if (!ownedWeapons.includes(equippedWeapon)) equippedWeapon = "basic";
 
 let best1P = Number(localStorage.getItem("space_1p_best") || 0);
 let best2P = Number(localStorage.getItem("space_2p_best") || 0);
@@ -149,7 +174,11 @@ let best2P = Number(localStorage.getItem("space_2p_best") || 0);
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const overlay = document.getElementById("overlay");
+const shopModal = document.getElementById("shopModal");
+const shopGrid = document.getElementById("shopGrid");
 const startBtn = document.getElementById("startBtn");
+const shopToggleBtn = document.getElementById("shopToggleBtn");
+const closeShopBtn = document.getElementById("closeShopBtn");
 const langBtn = document.getElementById("langBtn");
 const mode1Btn = document.getElementById("mode1Btn");
 const mode2Btn = document.getElementById("mode2Btn");
@@ -159,7 +188,19 @@ const s1El = document.getElementById("s1");
 const s2El = document.getElementById("s2");
 const hp1El = document.getElementById("hp1");
 const hp2El = document.getElementById("hp2");
+const moneyEl = document.getElementById("money");
+const shopMoneyEl = document.getElementById("shopMoney");
 const bestEl = document.getElementById("best");
+
+function getWeapon() {
+  return WEAPONS.find(w => w.id === equippedWeapon) || WEAPONS[0];
+}
+
+function saveEconomy() {
+  localStorage.setItem("galaxy_money", money);
+  localStorage.setItem("galaxy_owned_weapons", JSON.stringify(ownedWeapons));
+  localStorage.setItem("galaxy_equipped_weapon", equippedWeapon);
+}
 
 function getActiveBest() {
   return gameMode === "1p" ? best1P : best2P;
@@ -176,12 +217,86 @@ function saveActiveBest(score) {
   bestEl.textContent = getActiveBest();
 }
 
+function renderShop() {
+  const t = I18N[currentLang];
+  document.getElementById("shopTitle").textContent = t.shopTitle;
+  document.getElementById("shopHint").textContent = t.shopHint;
+  document.getElementById("shopMoneyLbl").textContent = t.money;
+  document.getElementById("closeShopBtn").textContent = t.closeShop;
+  shopMoneyEl.textContent = money;
+
+  shopGrid.innerHTML = "";
+  WEAPONS.forEach(w => {
+    const owned = ownedWeapons.includes(w.id);
+    const active = equippedWeapon === w.id;
+    const card = document.createElement("div");
+    card.className = "weapon-card" + (active ? " equipped" : "");
+
+    const name = currentLang === "ar" ? w.arName : w.enName;
+    const desc = currentLang === "ar" ? w.arDesc : w.enDesc;
+    const priceText = w.price === 0 ? t.free : `$${w.price}`;
+
+    let btnText = t.buy;
+    let btnClass = "weapon-btn";
+    let disabled = money < w.price;
+    if (active) {
+      btnText = t.equipped;
+      btnClass = "weapon-btn active";
+      disabled = true;
+    } else if (owned) {
+      btnText = t.equip;
+      btnClass = "weapon-btn equip";
+      disabled = false;
+    }
+
+    card.innerHTML = `
+      <div>
+        <div class="weapon-title">${name}</div>
+        <div class="weapon-desc">${desc}</div>
+      </div>
+      <div>
+        <div class="weapon-price">${priceText}</div>
+        <button class="${btnClass}" type="button" ${disabled ? "disabled" : ""}>${btnText}</button>
+      </div>
+    `;
+
+    const btn = card.querySelector("button");
+    btn.addEventListener("click", () => {
+      if (owned) {
+        equippedWeapon = w.id;
+        saveEconomy();
+        renderShop();
+      } else if (money >= w.price) {
+        money -= w.price;
+        ownedWeapons.push(w.id);
+        equippedWeapon = w.id;
+        saveEconomy();
+        updateMoneyHUD();
+        renderShop();
+      }
+    });
+    shopGrid.appendChild(card);
+  });
+}
+
+function setShopOpen(open) {
+  shopOpen = open;
+  shopModal.style.display = open ? "flex" : "none";
+  if (open) renderShop();
+}
+
+function updateMoneyHUD() {
+  moneyEl.textContent = money;
+  shopMoneyEl.textContent = money;
+}
+
 function applyUI() {
   const t = I18N[currentLang];
   document.documentElement.lang = t.lang;
   document.documentElement.dir = t.dir;
   document.title = t.pageTitle;
   langBtn.textContent = t.toggleLabel;
+  shopToggleBtn.textContent = t.shopBtn;
 
   mode1Btn.textContent = t.mode1;
   mode2Btn.textContent = t.mode2;
@@ -196,7 +311,9 @@ function applyUI() {
   document.getElementById("lblHp1").textContent = t.shield;
   document.getElementById("lblHp2").textContent = t.shield;
   document.getElementById("lblBest").textContent = t.best;
+  document.getElementById("lblMoney").textContent = t.money;
   bestEl.textContent = getActiveBest();
+  updateMoneyHUD();
 
   if (gameMode === "1p") {
     document.getElementById("c1Title").textContent = t.soloCardTitle;
@@ -219,18 +336,19 @@ function applyUI() {
   } else if (state === "gameover" && players.length > 0) {
     if (gameMode === "1p") {
       document.getElementById("title").textContent = t.soloOver;
-      document.getElementById("desc").textContent = t.soloSummary(players[0].score, best1P);
+      document.getElementById("desc").textContent = t.soloSummary(players[0].score, best1P, money);
     } else if (players.length === 2) {
       const [p1, p2] = players;
       let winnerText = t.draw;
       if (p1.score > p2.score) winnerText = t.win1;
       else if (p2.score > p1.score) winnerText = t.win2;
       document.getElementById("title").textContent = winnerText;
-      document.getElementById("desc").textContent = t.summary2P(p1.score, p2.score);
+      document.getElementById("desc").textContent = t.summary2P(p1.score, p2.score, money);
     }
     startBtn.textContent = t.restart;
   }
 
+  if (shopOpen) renderShop();
   if (players.length > 0) updateHUD();
 }
 
@@ -254,6 +372,9 @@ langBtn.addEventListener("click", () => {
   applyUI();
 });
 
+shopToggleBtn.addEventListener("click", () => setShopOpen(!shopOpen));
+closeShopBtn.addEventListener("click", () => setShopOpen(false));
+
 function resize() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
@@ -269,7 +390,7 @@ function playSound(freq, type, duration) {
   osc.type = type;
   osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
   osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + duration);
-  gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
   osc.connect(gain);
   gain.connect(audioCtx.destination);
@@ -285,265 +406,32 @@ let stars = Array.from({ length: 85 }, () => ({ x: Math.random() * canvas.width,
 let keys = {};
 let spawnTimer = null;
 
-window.addEventListener("keydown", e => keys[e.code] = true);
+window.addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (e.code === "KeyB") setShopOpen(!shopOpen);
+  if (e.code === "Escape" && shopOpen) setShopOpen(false);
+});
 window.addEventListener("keyup", e => keys[e.code] = false);
 
 function shoot(p) {
-  if (!p.alive) return;
+  if (!p.alive || shopOpen) return;
+  const w = getWeapon();
   const now = Date.now();
-  if (now - p.lastShot < 170) return;
+  if (now - p.lastShot < w.cooldown) return;
   p.lastShot = now;
-  bullets.push({ x: p.x, y: p.y - 26, vy: -13, owner: p.id, color: p.color });
-  playSound(p.id === 1 ? 680 : 540, "sawtooth", 0.11);
-}
 
-function createExplosion(x, y, color) {
-  for (let i = 0; i < 18; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = Math.random() * 5 + 1;
-    particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, color });
-  }
-}
+  const color = w.color || p.color;
+  const baseY = p.y - 26;
 
-function startSpawner() {
-  if (spawnTimer) clearInterval(spawnTimer);
-  const intervalMs = gameMode === "1p" ? 1150 : 920;
-  spawnTimer = setInterval(() => {
-    if (state !== "play") return;
-    const totalScore = players.reduce((acc, p) => acc + p.score, 0);
-    const r = 18 + Math.random() * 20;
-    enemies.push({
-      x: r + Math.random() * (canvas.width - r * 2),
-      y: -r,
-      r,
-      vy: 1.7 + Math.random() * 1.4 + Math.min(totalScore * 0.007, 3.0),
-      hp: Math.ceil(r / 18),
-      rot: 0,
-      vrot: (Math.random() - 0.5) * 0.07
+  if (w.id === "basic") {
+    bullets.push({ x: p.x, y: baseY, vx: 0, vy: -13, dmg: 1, pierce: false, hitIds: new Set(), owner: p.id, color });
+  } else if (w.id === "triple") {
+    [-0.18, 0, 0.18].forEach(ang => {
+      bullets.push({ x: p.x, y: baseY, vx: Math.sin(ang) * 13, vy: -Math.cos(ang) * 13, dmg: 1, pierce: false, hitIds: new Set(), owner: p.id, color });
     });
-  }, intervalMs);
-}
-
-function startGame() {
-  if (gameMode === "1p") {
-    players = [
-      { id: 1, x: canvas.width * 0.5, y: canvas.height - 90, r: 22, hp: 120, score: 0, speed: 8.5, color: "#38bdf8", alive: true, lastShot: 0, invulnerableUntil: 0 }
-    ];
-  } else {
-    players = [
-      { id: 1, x: canvas.width * 0.65, y: canvas.height - 90, r: 22, hp: 100, score: 0, speed: 8, color: "#38bdf8", alive: true, lastShot: 0, invulnerableUntil: 0 },
-      { id: 2, x: canvas.width * 0.35, y: canvas.height - 90, r: 22, hp: 100, score: 0, speed: 8, color: "#34d399", alive: true, lastShot: 0, invulnerableUntil: 0 }
-    ];
-  }
-  bullets = [];
-  enemies = [];
-  particles = [];
-  state = "play";
-  overlay.style.display = "none";
-  applyUI();
-  startSpawner();
-}
-
-function updateHUD() {
-  const t = I18N[currentLang];
-  if (players[0]) {
-    s1El.textContent = players[0].score;
-    hp1El.textContent = players[0].alive ? players[0].hp + "%" : t.destroyed;
-  }
-  if (gameMode === "2p" && players[1]) {
-    s2El.textContent = players[1].score;
-    hp2El.textContent = players[1].alive ? players[1].hp + "%" : t.destroyed;
-  }
-}
-
-startBtn.addEventListener("click", startGame);
-applyUI();
-
-function update() {
-  stars.forEach(st => {
-    st.y += st.s * 0.6;
-    if (st.y > canvas.height) { st.y = 0; st.x = Math.random() * canvas.width; }
-  });
-
-  if (state !== "play") return;
-
-  const now = Date.now();
-  const p1 = players[0];
-
-  if (gameMode === "1p") {
-    if (p1.alive) {
-      if (keys["ArrowLeft"] || keys["KeyA"]) p1.x -= p1.speed;
-      if (keys["ArrowRight"] || keys["KeyD"]) p1.x += p1.speed;
-      if (keys["Space"] || keys["Enter"] || keys["ArrowUp"] || keys["KeyW"]) shoot(p1);
-      p1.x = Math.max(p1.r, Math.min(canvas.width - p1.r, p1.x));
-    }
-  } else {
-    const p2 = players[1];
-    if (p1.alive) {
-      if (keys["ArrowLeft"]) p1.x -= p1.speed;
-      if (keys["ArrowRight"]) p1.x += p1.speed;
-      if (keys["Enter"] || keys["ArrowUp"]) shoot(p1);
-      p1.x = Math.max(p1.r, Math.min(canvas.width - p1.r, p1.x));
-    }
-    if (p2 && p2.alive) {
-      if (keys["KeyA"]) p2.x -= p2.speed;
-      if (keys["KeyD"]) p2.x += p2.speed;
-      if (keys["Space"] || keys["KeyW"]) shoot(p2);
-      p2.x = Math.max(p2.r, Math.min(canvas.width - p2.r, p2.x));
-    }
-  }
-
-  for (let i = bullets.length - 1; i >= 0; i--) {
-    bullets[i].y += bullets[i].vy;
-    if (bullets[i].y < -20) bullets.splice(i, 1);
-  }
-
-  for (let i = enemies.length - 1; i >= 0; i--) {
-    let e = enemies[i];
-    e.y += e.vy;
-    e.rot += e.vrot;
-
-    for (let j = bullets.length - 1; j >= 0; j--) {
-      let b = bullets[j];
-      if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + 6) {
-        bullets.splice(j, 1);
-        e.hp--;
-        createExplosion(b.x, b.y, b.color);
-        if (e.hp <= 0) {
-          createExplosion(e.x, e.y, "#f97316");
-          playSound(140, "square", 0.25);
-          enemies.splice(i, 1);
-          const shooter = players.find(pl => pl.id === b.owner);
-          if (shooter) {
-            shooter.score += 10;
-            saveActiveBest(shooter.score);
-          }
-          updateHUD();
-        }
-        break;
-      }
-    }
-
-    if (!enemies[i]) continue;
-
-    for (let p of players) {
-      if (p.alive && now > p.invulnerableUntil && Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) {
-        enemies.splice(i, 1);
-        p.hp -= 15;
-        p.invulnerableUntil = now + 1000;
-        createExplosion(p.x, p.y, "#ef4444");
-        playSound(90, "sawtooth", 0.35);
-        if (p.hp <= 0) {
-          p.hp = 0;
-          p.alive = false;
-          createExplosion(p.x, p.y, p.color);
-        }
-        updateHUD();
-        break;
-      }
-    }
-
-    if (enemies[i] && e.y > canvas.height + e.r + 20) {
-      enemies.splice(i, 1);
-    }
-
-    if (players.every(p => !p.alive)) {
-      state = "gameover";
-      if (spawnTimer) clearInterval(spawnTimer);
-      applyUI();
-      overlay.style.display = "flex";
-      break;
-    }
-  }
-
-  for (let i = particles.length - 1; i >= 0; i--) {
-    let pt = particles[i];
-    pt.x += pt.vx;
-    pt.y += pt.vy;
-    pt.life -= 0.03;
-    if (pt.life <= 0) particles.splice(i, 1);
-  }
-}
-
-function drawShip(p) {
-  if (!p.alive) return;
-  const blink = Date.now() < p.invulnerableUntil && Math.floor(Date.now() / 100) % 2 === 0;
-  ctx.save();
-  ctx.translate(p.x, p.y);
-  ctx.globalAlpha = blink ? 0.45 : 1;
-  ctx.fillStyle = p.color;
-  ctx.beginPath();
-  ctx.moveTo(0, -26);
-  ctx.lineTo(22, 20);
-  ctx.lineTo(0, 12);
-  ctx.lineTo(-22, 20);
-  ctx.closePath();
-  ctx.fill();
-
-  if (gameMode === "2p") {
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 12px Tahoma";
-    ctx.textAlign = "center";
-    ctx.fillText("P" + p.id, 0, 36);
-  }
-  ctx.restore();
-}
-
-function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  ctx.fillStyle = "rgba(255,255,255,0.6)";
-  stars.forEach(st => ctx.fillRect(st.x, st.y, st.s, st.s));
-
-  if (state === "play") {
-    players.forEach(drawShip);
-  }
-
-  bullets.forEach(b => {
-    ctx.fillStyle = b.color;
-    ctx.shadowColor = b.color;
-    ctx.shadowBlur = 10;
-    ctx.fillRect(b.x - 3, b.y, 6, 18);
-  });
-  ctx.shadowBlur = 0;
-
-  enemies.forEach(e => {
-    ctx.save();
-    ctx.translate(e.x, e.y);
-    ctx.rotate(e.rot);
-    ctx.fillStyle = "#475569";
-    ctx.strokeStyle = "#f97316";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let a = 0; a < 7; a++) {
-      const ang = (a / 7) * Math.PI * 2;
-      const rad = e.r * (a % 2 === 0 ? 1 : 0.8);
-      if (a === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-      else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  });
-
-  particles.forEach(pt => {
-    ctx.globalAlpha = pt.life;
-    ctx.fillStyle = pt.color;
-    ctx.beginPath();
-    ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.globalAlpha = 1;
-}
-
-function loop() {
-  update();
-  draw();
-  requestAnimationFrame(loop);
-}
-loop();
-</script>
-</body>
-</html>
+  } else if (w.id === "fire") {
+    [-5, 5].forEach(offset => {
+      bullets.push({ x: p.x + offset, y: baseY, vx: 0, vy: -14, dmg: 2, pierce: false, hitIds: new Set(), owner: p.id, color });
+    });
+  } else if (w.id === "pierce") {
+    bullets.push({ x: p.x, y: base

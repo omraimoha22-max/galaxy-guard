@@ -1,175 +1,437 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>حارس المجرة | Galaxy Guard</title>
-<style>
-  *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#030712;color:#f8fafc;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
-  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;background:radial-gradient(circle at 50% 35%,#0f172a 0%,#020617 100%)}
-  #hud{position:fixed;top:12px;left:14px;right:14px;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .hud-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .hud-actions{display:flex;align-items:center;gap:8px;pointer-events:auto}
-  .badge{background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:7px 13px;font-size:14px;font-weight:700}
-  .p1-color{color:#38bdf8}
-  .p2-color{color:#34d399}
-  .gold-color{color:#facc15;border-color:rgba(250,204,21,.45)}
-  .pill-btn{background:rgba(15,23,42,.95);color:#f8fafc;border:1px solid rgba(56,189,248,.5);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;pointer-events:auto}
-  .pill-btn:hover{border-color:#38bdf8}
-  #overlay{position:fixed;inset:0;z-index:30;background:rgba(2,6,23,.88);backdrop-filter:blur(6px);display:flex;justify-content:center;align-items:center;text-align:center;padding:20px;pointer-events:auto}
-  #overlay.hidden{display:none;pointer-events:none}
-  .menu-box{width:100%;max-width:640px;background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.24);border-radius:24px;padding:26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.65)}
-  h1{margin:0 0 8px;font-size:clamp(28px,5vw,40px);color:#38bdf8}
-  .subtitle{margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6}
-  .mode-switch{display:inline-flex;gap:10px;background:rgba(2,6,23,.75);padding:6px;border-radius:999px;border:1px solid rgba(148,163,184,.24);margin-bottom:16px}
-  .mode-btn{border:none;border-radius:999px;padding:9px 22px;font-size:15px;font-weight:700;cursor:pointer;background:transparent;color:#94a3b8}
-  .mode-btn.active{background:linear-gradient(135deg,#38bdf8,#34d399);color:#020617}
-  .cards-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
-  .info-card{flex:1 1 240px;background:rgba(2,6,23,.75);border:1px solid rgba(148,163,184,.24);border-radius:16px;padding:12px 16px;font-size:13.5px;line-height:1.7;color:#e2e8f0}
-  .menu-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-  #startBtn{border:none;border-radius:999px;padding:13px 36px;font-size:18px;font-weight:800;cursor:pointer;color:#020617;background:linear-gradient(135deg,#38bdf8,#34d399)}
-  #shopModal{position:fixed;inset:0;z-index:50;background:rgba(2,6,23,.92);backdrop-filter:blur(6px);display:none;justify-content:center;align-items:center;padding:16px;pointer-events:auto}
-  #shopModal.open{display:flex}
-  .shop-box{width:100%;max-width:720px;max-height:90vh;overflow-y:auto;background:#0f172a;border:1px solid rgba(56,189,248,.35);border-radius:22px;padding:20px}
-  .shop-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px}
-  .w-card{background:rgba(2,6,23,.85);border:1px solid rgba(148,163,184,.22);border-radius:16px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
-  .w-card.equipped{border-color:#34d399}
-  .w-name{font-size:16px;font-weight:800;margin-bottom:4px}
-  .w-desc{font-size:13px;color:#cbd5e1;line-height:1.45}
-  .w-price{font-size:14px;font-weight:800;color:#facc15;margin-bottom:6px}
-  .w-btn{width:100%;border:none;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;cursor:pointer;background:#38bdf8;color:#020617}
-  .w-btn:disabled{opacity:.45;cursor:not-allowed}
-  .w-btn.equip{background:#34d399}
-  .w-btn.active{background:#1e293b;color:#34d399;border:1px solid #34d399;opacity:1;cursor:default}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حارس المجرة | Galaxy Guard</title>
+  <style>
+    :root {
+      --bg-dark: #030712;
+      --panel-bg: rgba(15, 23, 42, 0.92);
+      --border-soft: rgba(148, 163, 184, 0.25);
+      --blue: #38bdf8;
+      --green: #34d399;
+      --gold: #facc15;
+      --red: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 35%, #0f172a 0%, #020617 100%);
+    }
+
+    /* الشريط العلوي */
+    #hud {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .hud-stats, .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-actions {
+      pointer-events: auto;
+    }
+
+    .badge {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 7px 13px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .p1-text { color: var(--blue); }
+    .p2-text { color: var(--green); }
+    .gold-text { color: var(--gold); border-color: rgba(250, 204, 21, 0.45); }
+
+    .btn-pill {
+      background: var(--panel-bg);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .btn-pill:hover {
+      border-color: var(--blue);
+      transform: translateY(-1px);
+    }
+
+    /* شاشة البداية والنهاية */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #overlay.hidden {
+      display: none;
+    }
+
+    .menu-card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 5vw, 40px);
+      color: var(--blue);
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      color: #cbd5e1;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      gap: 8px;
+      background: rgba(2, 6, 23, 0.75);
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #94a3b8;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--blue), var(--green));
+      color: #020617;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .control-box {
+      flex: 1 1 240px;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: #e2e8f0;
+    }
+
+    .menu-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    #startBtn {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 36px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #020617;
+      background: linear-gradient(135deg, var(--blue), var(--green));
+    }
+
+    /* نافذة المتجر */
+    #shopModal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.92);
+      backdrop-filter: blur(6px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    #shopModal.open {
+      display: flex;
+    }
+
+    .shop-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .shop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    .weapon-item {
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .weapon-item.equipped {
+      border-color: var(--green);
+    }
+
+    .weapon-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .weapon-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .weapon-price {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .weapon-action {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--blue);
+      color: #020617;
+    }
+
+    .weapon-action:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .weapon-action.equip {
+      background: var(--green);
+    }
+
+    .weapon-action.active {
+      background: #1e293b;
+      color: var(--green);
+      border: 1px solid var(--green);
+      opacity: 1;
+      cursor: default;
+    }
+  </style>
 </head>
 <body>
-<canvas id="game"></canvas>
 
-<div id="hud">
-  <div class="hud-group">
-    <div class="badge p1-color"><span id="lblP1">اللاعب 1</span>: <span id="s1">0</span> | <span id="lblHp1">الدرع</span>: <span id="hp1">120%</span></div>
-    <div class="badge gold-color"><span id="lblMoney">الرصيد</span>: $<span id="money">0</span></div>
-    <div class="badge"><span id="lblBest">أعلى نتيجة</span>: <span id="best">0</span></div>
-    <div class="badge p2-color" id="hudP2" style="display:none;"><span id="lblP2">اللاعب 2</span>: <span id="s2">0</span> | <span id="lblHp2">الدرع</span>: <span id="hp2">100%</span></div>
-  </div>
-  <div class="hud-actions">
-    <button class="pill-btn" id="shopBtn" type="button">المتجر (B)</button>
-    <button class="pill-btn" id="muteBtn" type="button">🔊</button>
-    <button class="pill-btn" id="langBtn" type="button">English</button>
-  </div>
-</div>
+  <canvas id="game"></canvas>
 
-<div id="overlay">
-  <div class="menu-box">
-    <h1 id="title">حارس المجرة</h1>
-    <p class="subtitle" id="desc">حطّم النيازك لجمع المال (صغير $1، كبير $5) واشترِ أسلحة أقوى!</p>
-    <div class="mode-switch">
-      <button class="mode-btn active" id="mode1Btn" type="button">فردي (1P)</button>
-      <button class="mode-btn" id="mode2Btn" type="button">لاعبان (2P)</button>
+  <header id="hud">
+    <div class="hud-stats">
+      <div class="badge p1-text"><span id="lblP1">اللاعب 1</span>: <span id="s1">0</span> | <span id="lblHp1">الدرع</span>: <span id="hp1">120%</span></div>
+      <div class="badge gold-text"><span id="lblMoney">الرصيد</span>: $<span id="money">0</span></div>
+      <div class="badge"><span id="lblBest">أعلى نتيجة</span>: <span id="best">0</span></div>
+      <div class="badge p2-text" id="hudP2" style="display:none;"><span id="lblP2">اللاعب 2</span>: <span id="s2">0</span> | <span id="lblHp2">الدرع</span>: <span id="hp2">100%</span></div>
     </div>
-    <div class="cards-row">
-      <div class="info-card">
-        <strong class="p1-color" id="c1Title">اللاعب 1 (الأزرق)</strong><br>
-        <span id="c1Move">الحركة: الأسهم يمين / يسار أو A / D</span><br>
-        <span id="c1Fire">الإطلاق: Space أو Enter أو السهم للأعلى</span>
-      </div>
-      <div class="info-card" id="card2" style="display:none;">
-        <strong class="p2-color" id="c2Title">اللاعب 2 (الأخضر)</strong><br>
-        <span id="c2Move">الحركة: A / D</span><br>
-        <span id="c2Fire">الإطلاق: Space أو W</span>
-      </div>
-    </div>
-    <div class="menu-cta">
-      <button id="startBtn" type="button">ابدأ المعركة</button>
-      <button class="pill-btn" id="menuShopBtn" type="button">متجر الأسلحة</button>
-    </div>
-  </div>
-</div>
 
-<div id="shopModal">
-  <div class="shop-box">
-    <div class="shop-top">
-      <div>
-        <strong id="shopTitle" style="font-size:20px;color:#38bdf8;">متجر الأسلحة</strong>
-        <div id="shopHint" style="font-size:13px;color:#94a3b8;">النيزك الصغير = $1 | النيزك الكبير = $5</div>
+    <div class="hud-actions">
+      <button class="btn-pill" id="shopBtn" type="button">المتجر (B)</button>
+      <button class="btn-pill" id="downloadBtn" type="button">تحميل اللعبة</button>
+      <button class="btn-pill" id="muteBtn" type="button">🔊</button>
+      <button class="btn-pill" id="langBtn" type="button">English</button>
+    </div>
+  </header>
+
+  <main id="overlay">
+    <div class="menu-card">
+      <h1 id="title">حارس المجرة</h1>
+      <p class="subtitle" id="desc">حطّم النيازك لجمع المال (صغير $1، كبير $5) واشترِ أسلحة أقوى!</p>
+
+      <div class="mode-switch">
+        <button class="mode-btn active" id="mode1Btn" type="button">فردي (1P)</button>
+        <button class="mode-btn" id="mode2Btn" type="button">لاعبان (2P)</button>
       </div>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span class="badge gold-color"><span id="shopMoneyLbl">الرصيد</span>: $<span id="shopMoney">0</span></span>
-        <button class="pill-btn" id="closeShopBtn" type="button">إغلاق</button>
+
+      <div class="controls-row">
+        <div class="control-box">
+          <strong class="p1-text" id="c1Title">اللاعب 1 (الأزرق)</strong><br>
+          <span id="c1Move">الحركة: الأسهم يمين / يسار أو A / D</span><br>
+          <span id="c1Fire">الإطلاق: Space أو Enter أو السهم للأعلى</span>
+        </div>
+        <div class="control-box" id="card2" style="display:none;">
+          <strong class="p2-text" id="c2Title">اللاعب 2 (الأخضر)</strong><br>
+          <span id="c2Move">الحركة: A / D</span><br>
+          <span id="c2Fire">الإطلاق: Space أو W</span>
+        </div>
+      </div>
+
+      <div class="menu-buttons">
+        <button id="startBtn" type="button">ابدأ المعركة</button>
+        <button class="btn-pill" id="menuShopBtn" type="button">متجر الأسلحة</button>
       </div>
     </div>
-    <div class="shop-grid" id="shopGrid"></div>
-  </div>
-</div>
+  </main>
 
-<script>
-(function(){
-"use strict";
-function readStore(k,f){try{const v=window.localStorage.getItem(k);return v===null?f:v}catch(_){return f}}
-function writeStore(k,v){try{window.localStorage.setItem(k,String(v))}catch(_){}}
-function readOwned(){try{const r=window.localStorage.getItem("galaxy_owned_weapons");if(!r)return["basic"];const p=JSON.parse(r);return Array.isArray(p)&&p.length?p:["basic"]}catch(_){return["basic"]}}
+  <section id="shopModal">
+    <div class="shop-card">
+      <div class="shop-header">
+        <div>
+          <strong id="shopTitle" style="font-size:20px;color:#38bdf8;">متجر الأسلحة</strong>
+          <div id="shopHint" style="font-size:13px;color:#94a3b8;">النيزك الصغير = $1 | النيزك الكبير = $5</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge gold-text"><span id="shopMoneyLbl">الرصيد</span>: $<span id="shopMoney">0</span></span>
+          <button class="btn-pill" id="closeShopBtn" type="button">إغلاق</button>
+        </div>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </div>
+  </section>
 
-const WEAPONS=[
-  {id:"basic",price:0,cooldown:175,color:null,arName:"طلقة عادية",enName:"Basic Shot",arDesc:"شعاع واحد سريع ومتوازن.",enDesc:"Balanced single plasma shot."},
-  {id:"triple",price:50,cooldown:205,color:"#38bdf8",arName:"طلقة ثلاثية",enName:"Triple Shot",arDesc:"3 طلقات مروحية لتغطية أوسع.",enDesc:"3-way spread shot."},
-  {id:"fire",price:100,cooldown:195,color:"#fb923c",arName:"طلقة نارية",enName:"Fire Shot",arDesc:"قذائف نارية مزدوجة بضرر 2.",enDesc:"Twin burning shells (dmg 2)."},
-  {id:"pierce",price:180,cooldown:225,color:"#c084fc",arName:"ليزر خارق",enName:"Piercing Laser",arDesc:"يخترق النيازك في خط مستقيم.",enDesc:"Pierces multiple meteors."},
-  {id:"storm",price:260,cooldown:165,color:"#facc15",arName:"عاصفة بلازما",enName:"Plasma Storm",arDesc:"5 طلقات متسارعة بقوة عالية.",enDesc:"5-way rapid storm."}
-];
+  <script>
+    (function () {
+      "use strict";
 
-const I18N={
-  ar:{dir:"rtl",lang:"ar",toggle:"English",mode1:"فردي (1P)",mode2:"لاعبان (2P)",solo:"اللاعب",p1:"اللاعب 1",p2:"اللاعب 2",shield:"الدرع",destroyed:"مدمّر",best:"أعلى نتيجة",money:"الرصيد",shopBtn:"المتجر (B)",menuShop:"متجر الأسلحة",shopTitle:"متجر الأسلحة",shopHint:"النيزك الصغير = $1 | النيزك الكبير = $5",close:"إغلاق",buy:"شراء",equip:"تجهيز",equipped:"مجهّز",free:"مجاني",t1:"حارس المجرة - فردي",t2:"حارس المجرة - لاعبان",d1:"حطّم النيازك لجمع المال (صغير $1، كبير $5) واشترِ أسلحة أقوى!",d2:"تعاونا أو تنافسا واجمعا المال لشراء أسلحة متطورة!",c1t:"التحكم (المركبة الزرقاء)",c1m:"الحركة: الأسهم أو A / D أو الفأرة",c1f:"الإطلاق: Space أو Enter أو السهم للأعلى",p1t:"اللاعب 1 (الأزرق)",p1m:"الحركة: الأسهم يمين / يسار",p1f:"الإطلاق: Enter أو السهم للأعلى",p2t:"اللاعب 2 (الأخضر)",p2m:"الحركة: A / D",p2f:"الإطلاق: Space أو W",start:"ابدأ المعركة",restart:"جولة جديدة",over:"انتهت الجولة!",sum1:(s,b,m)=>`نقاطك: ${s} | أعلى نتيجة: ${b} | رصيدك: $${m}`,draw:"تعادل!",win1:"الفائز: اللاعب 1!",win2:"الفائز: اللاعب 2!",sum2:(s1,s2,m)=>`اللاعب 1: ${s1} | اللاعب 2: ${s2} | الرصيد: $${m}`},
-  en:{dir:"ltr",lang:"en",toggle:"العربية",mode1:"Solo (1P)",mode2:"2 Players (2P)",solo:"Player",p1:"Player 1",p2:"Player 2",shield:"Shield",destroyed:"Destroyed",best:"Best",money:"Cash",shopBtn:"Shop (B)",menuShop:"Weapons Shop",shopTitle:"Weapons Shop",shopHint:"Small meteor = $1 | Large meteor = $5",close:"Close",buy:"Buy",equip:"Equip",equipped:"Equipped",free:"Free",t1:"Galaxy Guard - Solo",t2:"Galaxy Guard - 2 Players",d1:"Earn cash from meteors ($1 small, $5 large) and buy weapons!",d2:"Team up or compete and spend shared cash!",c1t:"Controls (Blue Ship)",c1m:"Move: Arrows, A / D, or Mouse",c1f:"Fire: Space, Enter, or Up Arrow",p1t:"Player 1 (Blue)",p1m:"Move: Left / Right Arrows",p1f:"Fire: Enter or Up Arrow",p2t:"Player 2 (Green)",p2m:"Move: A / D",p2f:"Fire: Space or W",start:"Start Battle",restart:"Play Again",over:"Game Over!",sum1:(s,b,m)=>`Score: ${s} | Best: ${b} | Cash: $${m}`,draw:"Draw!",win1:"Winner: Player 1!",win2:"Winner: Player 2!",sum2:(s1,s2,m)=>`P1: ${s1} | P2: ${s2} | Cash: $${m}`}
-};
+      /* 1. التخزين الآمن */
+      const Storage = {
+        get(key, fallback) {
+          try {
+            const val = window.localStorage.getItem(key);
+            return val === null ? fallback : val;
+          } catch (_) {
+            return fallback;
+          }
+        },
+        set(key, val) {
+          try {
+            window.localStorage.setItem(key, String(val));
+          } catch (_) {}
+        },
+        getOwned() {
+          try {
+            const raw = window.localStorage.getItem("galaxy_owned_weapons");
+            if (!raw) return ["basic"];
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) && parsed.length ? parsed : ["basic"];
+          } catch (_) {
+            return ["basic"];
+          }
+        }
+      };
 
-let lang=readStore("galaxy_lang","ar")==="en"?"en":"ar";
-let mode=readStore("galaxy_mode","1p")==="2p"?"2p":"1p";
-let muted=readStore("galaxy_muted","0")==="1";
-let money=Math.max(0,Number(readStore("galaxy_money",0))||0);
-let owned=readOwned();if(!owned.includes("basic"))owned.push("basic");
-let equipped=readStore("galaxy_equipped_weapon","basic");if(!owned.includes(equipped))equipped="basic";
-let best1P=Math.max(0,Number(readStore("space_1p_best",0))||0);
-let best2P=Math.max(0,Number(readStore("space_2p_best",0))||0);
+      /* 2. بيانات الأسلحة والترجمة */
+      const WEAPONS = [
+        { id: "basic",  price: 0,   cooldown: 175, color: null,      arName: "طلقة عادية",  enName: "Basic Shot",     arDesc: "شعاع واحد سريع ومتوازن.",         enDesc: "Balanced single plasma shot." },
+        { id: "triple", price: 50,  cooldown: 205, color: "#38bdf8", arName: "طلقة ثلاثية", enName: "Triple Shot",    arDesc: "3 طلقات مروحية لتغطية أوسع.",     enDesc: "3-way spread shot." },
+        { id: "fire",   price: 100, cooldown: 195, color: "#fb923c", arName: "طلقة نارية",  enName: "Fire Shot",      arDesc: "قذائف نارية مزدوجة بضرر 2.",      enDesc: "Twin burning shells (dmg 2)." },
+        { id: "pierce", price: 180, cooldown: 225, color: "#c084fc", arName: "ليزر خارق",   enName: "Piercing Laser", arDesc: "يخترق النيازك في خط مستقيم.",     enDesc: "Pierces multiple meteors." },
+        { id: "storm",  price: 260, cooldown: 165, color: "#facc15", arName: "عاصفة بلازما", enName: "Plasma Storm",   arDesc: "5 طلقات متسارعة بقوة عالية.",    enDesc: "5-way rapid storm." }
+      ];
 
-let state="menu",shopOpen=false,players=[],bullets=[],enemies=[],particles=[],popups=[],keys={},pointerX=null,pointerDown=false,spawnAcc=0,lastTime=performance.now();
-
-const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
-const overlay=document.getElementById("overlay"),shopModal=document.getElementById("shopModal"),shopGrid=document.getElementById("shopGrid");
-const mode1Btn=document.getElementById("mode1Btn"),mode2Btn=document.getElementById("mode2Btn"),startBtn=document.getElementById("startBtn");
-const shopBtn=document.getElementById("shopBtn"),menuShopBtn=document.getElementById("menuShopBtn"),closeShopBtn=document.getElementById("closeShopBtn");
-const muteBtn=document.getElementById("muteBtn"),langBtn=document.getElementById("langBtn"),hudP2=document.getElementById("hudP2"),card2=document.getElementById("card2");
-const s1El=document.getElementById("s1"),s2El=document.getElementById("s2"),hp1El=document.getElementById("hp1"),hp2El=document.getElementById("hp2");
-const moneyEl=document.getElementById("money"),shopMoneyEl=document.getElementById("shopMoney"),bestEl=document.getElementById("best");
-
-let stars=[];
-function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;stars=Array.from({length:85},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,s:Math.random()*2+.8}))}
-window.addEventListener("resize",resize);resize();
-
-let audioCtx=null;
-function playSound(freq,type,dur){if(muted)return;try{if(!audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioCtx=new C()}if(audioCtx.state==="suspended")audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(45,audioCtx.currentTime+dur);g.gain.setValueAtTime(.06,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(_){}}
-
-function getWeapon(){return WEAPONS.find(w=>w.id===equipped)||WEAPONS[0]}
-function saveEconomy(){writeStore("galaxy_money",money);writeStore("galaxy_owned_weapons",JSON.stringify(owned));writeStore("galaxy_equipped_weapon",equipped)}
-function getBest(){return mode==="1p"?best1P:best2P}
-function saveBest(sc){if(mode==="1p"&&sc>best1P){best1P=sc;writeStore("space_1p_best",best1P)}else if(mode==="2p"&&sc>best2P){best2P=sc;writeStore("space_2p_best",best2P)}bestEl.textContent=getBest()}
-
-function updateHUD(){
-  const t=I18N[lang];
-  moneyEl.textContent=money;shopMoneyEl.textContent=money;bestEl.textContent=getBest();
-  if(players[0]){s1El.textContent=players[0].score;hp1El.textContent=players[0].alive?players[0].hp+"%":t.destroyed}
-  if(mode==="2p"&&players[1]){s2El.textContent=players[1].score;hp2El.textContent=players[1].alive?players[1].hp+"%":t.destroyed}
-}
-
-function renderShop(){
-  const t=I18N[lang];
-  document.getElementById("shopTitle").textContent=t.shopTitle;
-  document.getElementById("shopHint").textContent=t.shopHint;
-  document.getElementById("shopMoneyLbl").textContent=t.money;
-  closeShopBtn.textContent=t.close;shopMoneyEl.textContent=money;
-  shopGrid.innerHTML="";
-  WEAPONS.forEach(w=>{
-    const isOwned=owned.includes(w.id),isEq=equipped===w.id;
-    const card=document.createElement("div");card.className="
+      const I18N = {
+        ar: {
+          dir: "rtl", lang: "ar", toggle: "English",
+          mode1: "فردي (1P)", mode2: "لاعبان (2P)",
+          solo: "اللاعب", p1: "اللاعب 1", p2: "اللاعب 2",
+          shield: "الدرع", destroyed: "مدمّر", best: "أعلى نتيجة", money: "الرصيد",
+          shopBtn: "المتجر (B)", download: "تحميل اللعبة", menuShop: "متجر الأسلحة",
+          shopTitle: "متجر الأسلحة", shopHint: "النيزك الصغير = $1 | النيزك الكبير = $5",
+          close: "إغلاق", buy: "شراء", equip: "تجهيز", equipped: "مجهّز", free: "مجاني",
+          t1: "حارس المجرة - فردي", t2: "حارس المجرة - لاعبان",
+          d1: "حطّم النيازك لجمع المال (صغير $1، كبير $5) واشترِ أسلحة أقوى!",
+          d2: "تعاونا أو تنافسا واجمعا المال لشراء أسلحة متطورة!",
+          c1t: "التحكم (المركبة الزرقاء)", c1m: "الحركة: الأسهم أو A / D أو الفأرة", c1f: "الإطلاق: Space أو Enter أو السهم للأعلى",
+          p1t: "اللاعب 1 (الأزرق)", p1m: "الحركة: الأسهم يمين / يسار", p1f: "الإطلاق: Enter أو السهم للأعلى",
+          p2t: "اللاعب 2 (الأخضر)", p2m: "الحركة: A / D", p2f: "الإطلاق: Space أو W",
+          start: "ابدأ المعركة", restart: "جولة جديدة", over: "انتهت الجولة!",
+          sum1: (s, b, m) => `نقاطك: ${s} | أعلى نتيجة: ${b} | رصيدك: $${m}`,
+          draw: "تعادل!", win1: "الفائز: اللاعب 1!", win2: "الفائز: اللاعب 2!",
+          sum2: (s1, s2, m) => `اللاعب 1: ${s1} | اللاعب 2: ${s2} | الرصيد: $${m}`
+        },

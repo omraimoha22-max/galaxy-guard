@@ -108,11 +108,11 @@
   }
   #shopModal.open { display: flex; }
   .shop-box {
-    width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+    width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto;
     background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 22px; padding: 20px;
   }
   .shop-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
   .w-card {
     background: rgba(2, 6, 23, 0.85); border: 1px solid var(--border); border-radius: 16px;
     padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
@@ -254,11 +254,16 @@
   };
 
   const WEAPONS = [
-    { id: "basic",  price: 0,   cooldown: 175, color: null,      arName: "طلقة عادية",  enName: "Basic Shot",     arDesc: "شعاع واحد سريع ومتوازن.",         enDesc: "Balanced single plasma shot." },
-    { id: "triple", price: 50,  cooldown: 205, color: "#38bdf8", arName: "طلقة ثلاثية", enName: "Triple Shot",    arDesc: "3 طلقات مروحية لتغطية أوسع.",     enDesc: "3-way spread shot." },
-    { id: "fire",   price: 100, cooldown: 195, color: "#fb923c", arName: "طلقة نارية",  enName: "Fire Shot",      arDesc: "قذائف نارية مزدوجة بضرر 2.",      enDesc: "Twin burning shells (dmg 2)." },
-    { id: "pierce", price: 180, cooldown: 225, color: "#c084fc", arName: "ليزر خارق",   enName: "Piercing Laser", arDesc: "يخترق النيازك في خط مستقيم.",     enDesc: "Pierces multiple meteors." },
-    { id: "storm",  price: 260, cooldown: 165, color: "#facc15", arName: "عاصفة بلازما", enName: "Plasma Storm",   arDesc: "5 طلقات متسارعة بقوة عالية.",    enDesc: "5-way rapid storm." }
+    { id: "basic",   price: 0,   cooldown: 175, color: null,      arName: "طلقة عادية",    enName: "Basic Shot",     arDesc: "شعاع واحد سريع ومتوازن.",             enDesc: "Balanced single plasma shot." },
+    { id: "triple",  price: 50,  cooldown: 205, color: "#38bdf8", arName: "طلقة ثلاثية",   enName: "Triple Shot",    arDesc: "3 طلقات مروحية لتغطية أوسع.",         enDesc: "3-way spread shot." },
+    { id: "twin",    price: 75,  cooldown: 155, color: "#22d3ee", arName: "مدفع مزدوج",    enName: "Twin Cannon",    arDesc: "طلقتان متوازيتان سريعتان.",           enDesc: "Fast parallel twin shots." },
+    { id: "fire",    price: 100, cooldown: 195, color: "#fb923c", arName: "طلقة نارية",    enName: "Fire Shot",      arDesc: "قذائف نارية مزدوجة بضرر 2.",          enDesc: "Twin burning shells (dmg 2)." },
+    { id: "scatter", price: 140, cooldown: 215, color: "#a3e635", arName: "شظايا مجرية",   enName: "Scatter Blast",  arDesc: "4 طلقات بانتشار واسع.",               enDesc: "4-way wide spread." },
+    { id: "pierce",  price: 180, cooldown: 225, color: "#c084fc", arName: "ليزر خارق",     enName: "Piercing Laser", arDesc: "يخترق النيازك في خط مستقيم.",         enDesc: "Pierces multiple meteors." },
+    { id: "rail",    price: 220, cooldown: 245, color: "#e879f9", arName: "قذيفة بلازما",   enName: "Plasma Rail",    arDesc: "شعاع ثقيل خارق بضرر 3.",              enDesc: "Heavy piercing beam (dmg 3)." },
+    { id: "storm",   price: 260, cooldown: 165, color: "#facc15", arName: "عاصفة بلازما",   enName: "Plasma Storm",   arDesc: "5 طلقات متسارعة بقوة عالية.",        enDesc: "5-way rapid storm." },
+    { id: "solar",   price: 340, cooldown: 190, color: "#ff7b00", arName: "مدفع شمس",      enName: "Solar Cannon",   arDesc: "إطلاق ثلاثي متفجر بضرر 2.5.",        enDesc: "Triple solar burst (dmg 2.5)." },
+    { id: "galaxy",  price: 450, cooldown: 150, color: "#f472b6", arName: "فوضى المجرة",    enName: "Galaxy Chaos",   arDesc: "7 طلقات متسارعة بضرر 2.",            enDesc: "7-way rapid barrage (dmg 2)." }
   ];
 
   const I18N = {
@@ -569,12 +574,28 @@
     if (now - p.lastShot < w.cooldown) return;
     p.lastShot = now;
     const color = w.color || p.color, y0 = p.y - 26;
-    if (w.id === "basic") bullets.push({ x: p.x, y: y0, vx: 0, vy: -820, dmg: 1, pierce: false, hitIds: new Set(), owner: p.id, color });
-    else if (w.id === "triple") [-0.18, 0, 0.18].forEach((a) => bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * 820, vy: -Math.cos(a) * 820, dmg: 1, pierce: false, hitIds: new Set(), owner: p.id, color }));
-    else if (w.id === "fire") [-6, 6].forEach((dx) => bullets.push({ x: p.x + dx, y: y0, vx: 0, vy: -880, dmg: 2, pierce: false, hitIds: new Set(), owner: p.id, color }));
-    else if (w.id === "pierce") bullets.push({ x: p.x, y: y0, vx: 0, vy: -1050, dmg: 2, pierce: true, hitIds: new Set(), owner: p.id, color });
-    else [-0.28, -0.14, 0, 0.14, 0.28].forEach((a) => bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * 880, vy: -Math.cos(a) * 880, dmg: 1.5, pierce: false, hitIds: new Set(), owner: p.id, color }));
-    playSound(w.id === "fire" ? 370 : p.id === 1 ? 660 : 530, "sawtooth", 0.1, 0.05);
+    if (w.id === "basic") {
+      bullets.push({ x: p.x, y: y0, vx: 0, vy: -820, dmg: 1, pierce: false, hitIds: new Set(), owner: p.id, color });
+    } else if (w.id === "triple") {
+      [-0.18, 0, 0.18].forEach((a) => bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * 820, vy: -Math.cos(a) * 820, dmg: 1, pierce: false, hitIds: new Set(), owner: p.id, color }));
+    } else if (w.id === "twin") {
+      [-10, 10].forEach((dx) => bullets.push({ x: p.x + dx, y: y0, vx: 0, vy: -940, dmg: 1.2, pierce: false, hitIds: new Set(), owner: p.id, color }));
+    } else if (w.id === "fire") {
+      [-6, 6].forEach((dx) => bullets.push({ x: p.x + dx, y: y0, vx: 0, vy: -880, dmg: 2, pierce: false, hitIds: new Set(), owner: p.id, color }));
+    } else if (w.id === "scatter") {
+      [-0.3, -0.1, 0.1, 0.3].forEach((a) => bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * 830, vy: -Math.cos(a) * 830, dmg: 1.2, pierce: false, hitIds: new Set(), owner: p.id, color }));
+    } else if (w.id === "pierce") {
+      bullets.push({ x: p.x, y: y0, vx: 0, vy: -1050, dmg: 2, pierce: true, hitIds: new Set(), owner: p.id, color });
+    } else if (w.id === "rail") {
+      bullets.push({ x: p.x, y: y0, vx: 0, vy: -1180, dmg: 3, pierce: true, hitIds: new Set(), owner: p.id, color });
+    } else if (w.id === "storm") {
+      [-0.28, -0.14, 0, 0.14, 0.28].forEach((a) => bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * 880, vy: -Math.cos(a) * 880, dmg: 1.5, pierce: false, hitIds: new Set(), owner: p.id, color }));
+    } else if (w.id === "solar") {
+      [-0.16, 0, 0.16].forEach((a) => bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * 920, vy: -Math.cos(a) * 920, dmg: 2.5, pierce: true, hitIds: new Set(), owner: p.id, color }));
+    } else {
+      [-0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36].forEach((a) => bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * 950, vy: -Math.cos(a) * 950, dmg: 2, pierce: false, hitIds: new Set(), owner: p.id, color }));
+    }
+    playSound(w.id === "fire" || w.id === "solar" ? 370 : p.id === 1 ? 660 : 530, "sawtooth", 0.1, 0.05);
   }
 
   function triggerNova(p) {

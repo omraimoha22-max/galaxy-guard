@@ -3,874 +3,507 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Galaxy Guard | حارس المجرة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>حارس المجرة | Galaxy Guard</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-:root{
-  --bg:#030712;
-  --panel:rgba(15,23,42,.95);
-  --border:rgba(148,163,184,.25);
-  --blue:#38bdf8;
-  --green:#34d399;
-  --gold:#facc15;
-}
-*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
-body{
-  margin:0;background:var(--bg);color:#f8fafc;
-  font-family:Segoe UI,Tahoma,Arial,sans-serif;
-  overflow:hidden;
-}
-canvas{
-  position:fixed;inset:0;width:100%;height:100%;
-  display:block;z-index:1;
-}
-#hud{
-  position:fixed;top:12px;left:12px;right:12px;
-  z-index:10;display:flex;justify-content:space-between;
-  align-items:center;gap:8px;flex-wrap:wrap;
-  pointer-events:none;
-}
-.hud-group,.hud-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.hud-actions{pointer-events:auto}
-.badge,.btn{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:12px;padding:8px 12px;font-weight:bold;
-  font-size:13px;color:white;
-}
-.p1{color:var(--blue)}
-.p2{color:var(--green)}
-.gold{color:var(--gold)}
-.btn{
-  cursor:pointer;border-color:rgba(56,189,248,.5);
-}
-.btn:hover{border-color:var(--blue)}
-#overlay,#shopModal{
-  position:fixed;inset:0;z-index:20;
-  background:rgba(2,6,23,.91);backdrop-filter:blur(7px);
-  display:flex;justify-content:center;align-items:center;
-  padding:15px;text-align:center;
-}
-#overlay.hidden,#shopModal.hidden{display:none}
-.menu-card,.shop-card{
-  width:100%;max-width:650px;max-height:92vh;
-  overflow-y:auto;background:var(--panel);
-  border:1px solid var(--border);border-radius:22px;
-  padding:24px;box-shadow:0 20px 60px #0009;
-}
-h1{color:var(--blue);font-size:clamp(27px,5vw,40px);margin:0 0 8px}
-.subtitle{color:#cbd5e1;line-height:1.7;font-size:14px}
-.mode-switch{display:flex;justify-content:center;gap:8px;margin:18px 0}
-.mode-btn{
-  background:#020617;color:#94a3b8;border:1px solid var(--border);
-  border-radius:30px;padding:10px 20px;font-weight:bold;cursor:pointer;
-}
-.mode-btn.active{
-  background:linear-gradient(135deg,var(--blue),var(--green));
-  color:#020617;
-}
-.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.control-box{
-  flex:1 1 220px;background:#020617;border:1px solid var(--border);
-  border-radius:14px;padding:12px;line-height:1.8;font-size:13px;
-}
-.primary{
-  background:linear-gradient(135deg,var(--blue),var(--green));
-  color:#020617;border:0;border-radius:30px;padding:13px 34px;
-  font-size:17px;font-weight:900;cursor:pointer;
-}
-.menu-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
-.shop-card{max-width:750px;text-align:right}
-.shop-header{
-  display:flex;justify-content:space-between;align-items:center;
-  flex-wrap:wrap;gap:10px;margin-bottom:15px;
-}
-.shop-grid{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-  gap:12px;
-}
-.weapon{
-  background:#020617;border:1px solid var(--border);
-  border-radius:15px;padding:14px;display:flex;
-  flex-direction:column;gap:9px;
-}
-.weapon.equipped{border-color:var(--green)}
-.weapon h3{margin:0;font-size:16px}
-.weapon p{color:#cbd5e1;font-size:12px;line-height:1.5;margin:0;min-height:38px}
-.price{color:var(--gold);font-weight:bold}
-.weapon button{
-  border:0;border-radius:9px;padding:9px;
-  font-weight:bold;cursor:pointer;background:var(--blue);
-}
-.weapon button.equip{background:var(--green)}
-.weapon button:disabled{opacity:.5;cursor:not-allowed}
-#gameMessage{color:var(--gold);font-size:13px;margin-top:12px}
-@media(max-width:600px){
-  #hud{top:5px;left:5px;right:5px}
-  .badge,.btn{padding:6px 8px;font-size:11px}
-  .hud-group{gap:4px}
-  .hud-actions{gap:4px}
-  .menu-card,.shop-card{padding:16px}
+*{box-sizing:border-box}
+body{margin:0;background:#050814;color:#eaf7ff;font-family:Arial}
+header{padding:12px;text-align:center;color:#50eaff}
+main{width:min(1000px,96%);margin:auto;display:grid;grid-template-columns:1fr 240px;gap:12px}
+.game-wrap,.panel{background:#101a31;border:1px solid #29466e;border-radius:14px;padding:10px}
+canvas{width:100%;aspect-ratio:16/9;background:#030711;border-radius:10px;display:block;touch-action:none}
+button,input{padding:10px;border-radius:9px;border:1px solid #355078;background:#172744;color:white;font:inherit}
+button{cursor:pointer;margin:3px}
+.panel button{width:100%}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.stat{background:#172744;padding:7px;border-radius:8px}
+.mobile{display:none;gap:8px;margin-top:10px;direction:ltr}
+.mobile button{flex:1;font-size:22px;touch-action:none}
+.status{color:#80ffb0;font-size:13px;margin:8px 0}
+.small{font-size:12px;color:#a9c1e4;line-height:1.6}
+@media(max-width:700px){
+main{grid-template-columns:1fr}
+.mobile{display:flex}
+.panel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 }
 </style>
 </head>
 <body>
+<header><h1>🚀 حارس المجرة | GALAXY GUARD</h1></header>
 
-<canvas id="game"></canvas>
+<main>
+<div class="game-wrap">
+<div class="stats">
+<div class="stat">❤️ <span id="lives">3</span></div>
+<div class="stat">⭐ <span id="score">0</span></div>
+<div class="stat">🪙 <span id="money">0</span></div>
+<div class="stat">🛡️ <span id="shield">0</span></div>
+<div class="stat">👥 <span id="players">1/2</span></div>
+</div>
 
-<header id="hud">
-  <div class="hud-group">
-    <div class="badge p1"><span id="lblP1">اللاعب 1</span>: <span id="s1">0</span> | 🛡️ <span id="hp1">120%</span></div>
-    <div class="badge gold">💰 $<span id="money">0</span></div>
-    <div class="badge">🏆 <span id="lblBest">الأفضل</span>: <span id="best">0</span></div>
-    <div class="badge p2" id="hudP2" style="display:none">
-      <span id="lblP2">اللاعب 2</span>: <span id="s2">0</span> | 🛡️ <span id="hp2">100%</span>
-    </div>
-  </div>
-  <div class="hud-actions">
-    <button class="btn" id="shopBtn">🛒 <span id="shopLabel">المتجر</span></button>
-    <button class="btn" id="downloadBtn">⬇ <span id="downloadLabel">تحميل</span></button>
-    <button class="btn" id="muteBtn">🔊</button>
-    <button class="btn" id="langBtn">English</button>
-  </div>
-</header>
+<canvas id="game" width="960" height="540"></canvas>
 
-<main id="overlay">
-  <div class="menu-card">
-    <h1 id="title">🚀 حارس المجرة</h1>
-    <p class="subtitle" id="desc">
-      دمّر النيازك، اجمع المال، واشترِ أسلحة أقوى لحماية المجرة!
-    </p>
+<div class="mobile">
+<button id="leftBtn">◀</button>
+<button id="fireBtn">🚀 إطلاق</button>
+<button id="rightBtn">▶</button>
+</div>
 
-    <div class="mode-switch">
-      <button class="mode-btn active" id="mode1">فردي (1P)</button>
-      <button class="mode-btn" id="mode2">لاعبان (2P)</button>
-    </div>
+<p class="small">
+التحكم: A / D أو الأسهم للحركة، والمسافة للإطلاق.
+على الهاتف استخدم الأزرار.
+</p>
+</div>
 
-    <div class="controls">
-      <div class="control-box">
-        <strong class="p1" id="c1title">اللاعب 1 (الأزرق)</strong><br>
-        <span id="c1move">الحركة: الأسهم أو A / D</span><br>
-        <span id="c1fire">الإطلاق: Space أو Enter أو ↑</span>
-      </div>
-      <div class="control-box" id="card2" style="display:none">
-        <strong class="p2" id="c2title">اللاعب 2 (الأخضر)</strong><br>
-        <span id="c2move">الحركة: A / D</span><br>
-        <span id="c2fire">الإطلاق: Space أو W</span>
-      </div>
-    </div>
-
-    <div id="gameMessage"></div>
-
-    <div class="menu-actions">
-      <button class="primary" id="startBtn">ابدأ المعركة</button>
-      <button class="btn" id="menuShopBtn">🛒 متجر الأسلحة</button>
-    </div>
-  </div>
-</main>
-
-<section id="shopModal" class="hidden">
-  <div class="shop-card">
-    <div class="shop-header">
-      <div>
-        <h2 style="color:var(--blue);margin:0" id="shopTitle">متجر الأسلحة</h2>
-        <small style="color:#94a3b8" id="shopHint">النيزك الصغير $1 والكبير $5</small>
-      </div>
-      <div>
-        <span class="badge gold">$<span id="shopMoney">0</span></span>
-        <button class="btn" id="closeShop">إغلاق</button>
-      </div>
-    </div>
-    <div class="shop-grid" id="shopGrid"></div>
-  </div>
+<aside class="panel">
+<section>
+<h3>🌐 اللعب الجماعي</h3>
+<button id="createBtn">إنشاء غرفة خاصة</button>
+<p class="small">رمز الغرفة: <b id="roomCode">—</b></p>
+<input id="joinInput" placeholder="رمز الغرفة" maxlength="30">
+<button id="joinBtn">انضمام</button>
+<div class="status" id="netStatus">غير متصل</div>
+<button id="leaveBtn" disabled>مغادرة الغرفة</button>
 </section>
 
+<section>
+<h3>🛒 متجر الأسلحة</h3>
+<button data-buy="triple">🔫 ثلاثي — 30</button>
+<button data-buy="fire">🔥 ناري — 50</button>
+<button data-buy="pierce">⚡ خارق — 70</button>
+<button data-buy="storm">🌩️ عاصفة — 100</button>
+<p class="small" id="weaponStatus">السلاح الحالي: الأساسي</p>
+</section>
+
+<section>
+<h3>🎮 اللعبة</h3>
+<button id="startBtn">ابدأ / أعد اللعب</button>
+<button id="shieldBtn">شراء درع — 25 🪙</button>
+<button id="soundBtn">🔊 الصوت</button>
+</section>
+</aside>
+</main>
+
+<footer class="small" style="text-align:center;padding:15px">
+اللعب الجماعي يحتاج الإنترنت، ويجب أن يبقى جهاز منشئ الغرفة مفتوحاً.
+</footer>
+
 <script>
-"use strict";
-
-/* =========================
-   التخزين
-========================= */
-const STORE={
-  get(k,d){
-    try{
-      const v=localStorage.getItem(k);
-      return v===null?d:v;
-    }catch(e){return d}
-  },
-  set(k,v){
-    try{localStorage.setItem(k,String(v))}catch(e){}
-  }
-};
-
-const weapons=[
- {id:"basic",price:0,delay:175,name:"طلقة عادية",en:"Basic Shot",
-  desc:"طلقة واحدة متوازنة.",edesc:"Balanced single shot."},
- {id:"triple",price:50,delay:230,name:"طلقة ثلاثية",en:"Triple Shot",
-  desc:"ثلاث طلقات بتغطية واسعة.",edesc:"Three-way spread."},
- {id:"fire",price:100,delay:210,name:"طلقة نارية",en:"Fire Shot",
-  desc:"طلقتان قويتان.",edesc:"Two powerful shots."},
- {id:"pierce",price:180,delay:250,name:"ليزر خارق",en:"Piercing Laser",
-  desc:"ليزر يخترق عدة نيازك.",edesc:"Pierces multiple meteors."},
- {id:"storm",price:260,delay:190,name:"عاصفة بلازما",en:"Plasma Storm",
-  desc:"خمس طلقات متفرقة.",edesc:"Five-way plasma storm."}
-];
-
-let owned;
-try{
- owned=JSON.parse(STORE.get("galaxy_owned_weapons",'["basic"]'));
- if(!Array.isArray(owned))owned=["basic"];
-}catch(e){owned=["basic"]}
-
-if(!owned.includes("basic"))owned.push("basic");
-
-let equipped=STORE.get("galaxy_equipped","basic");
-if(!owned.includes(equipped))equipped="basic";
-
-let money=Math.max(0,Number(STORE.get("galaxy_money",0))||0);
-let best1=Number(STORE.get("galaxy_best1",0))||0;
-let best2=Number(STORE.get("galaxy_best2",0))||0;
-let lang=STORE.get("galaxy_lang","ar")==="en"?"en":"ar";
-let mode=STORE.get("galaxy_mode","1p")==="2p"?"2p":"1p";
-let muted=STORE.get("galaxy_muted","false")==="true";
-
-/* =========================
-   النصوص
-========================= */
-const T={
- ar:{
-  solo:"فردي (1P)",duo:"لاعبان (2P)",p1:"اللاعب 1",p2:"اللاعب 2",
-  shield:"الدرع",best:"أعلى نتيجة",shop:"المتجر",download:"تحميل اللعبة",
-  shopTitle:"متجر الأسلحة",close:"إغلاق",buy:"شراء",equip:"تجهيز",
-  equipped:"مجهّز",free:"مجاني",start:"ابدأ المعركة",again:"جولة جديدة",
-  title1:"حارس المجرة - فردي",title2:"حارس المجرة - لاعبان",
-  desc1:"حطّم النيازك واجمع المال واشترِ أسلحة أقوى!",
-  desc2:"تعاونا أو تنافسا لحماية المجرة!",
-  c1:"اللاعب 1 (الأزرق)",c2:"اللاعب 2 (الأخضر)",
-  move1:"الحركة: الأسهم يمين / يسار أو A / D",
-  fire1:"الإطلاق: Space أو Enter أو السهم للأعلى",
-  move2:"الحركة: A / D",fire2:"الإطلاق: Space أو W",
-  over:"انتهت الجولة!",draw:"تعادل!",win1:"الفائز: اللاعب 1!",
-  win2:"الفائز: اللاعب 2!",score:"نقاطك",balance:"الرصيد",
-  hint:"النيزك الصغير = $1 | النيزك الكبير = $5",
-  money:"رصيد غير كافٍ!",purchased:"تم شراء السلاح!",
-  owned:"تم شراء السلاح مسبقاً"
- },
- en:{
-  solo:"Solo (1P)",duo:"2 Players (2P)",p1:"Player 1",p2:"Player 2",
-  shield:"Shield",best:"Best",shop:"Shop",download:"Download",
-  shopTitle:"Weapon Shop",close:"Close",buy:"Buy",equip:"Equip",
-  equipped:"Equipped",free:"Free",start:"Start Battle",again:"Play Again",
-  title1:"Galaxy Guard - Solo",title2:"Galaxy Guard - 2 Players",
-  desc1:"Destroy meteors, collect money and buy stronger weapons!",
-  desc2:"Team up or compete to protect the galaxy!",
-  c1:"Player 1 (Blue)",c2:"Player 2 (Green)",
-  move1:"Move: Arrows or A / D",
-  fire1:"Fire: Space, Enter or Up Arrow",
-  move2:"Move: A / D",fire2:"Fire: Space or W",
-  over:"Game Over!",draw:"It's a draw!",win1:"Winner: Player 1!",
-  win2:"Winner: Player 2!",score:"Your score",balance:"Balance",
-  hint:"Small meteor = $1 | Large meteor = $5",
-  money:"Not enough money!",purchased:"Weapon purchased!",
-  owned:"Already purchased"
- }
-};
-
+(() => {
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-const canvas=$("game");
-const ctx=canvas.getContext("2d");
-const overlay=$("overlay");
-const shopModal=$("shopModal");
 
-let W=innerWidth,H=innerHeight,DPR=1;
+let peer=null,conn=null,isHost=false,connected=false;
+let localId='p'+Math.random().toString(36).slice(2,8);
+let running=false,last=0,nextRock=0,nextShot=0;
+let keys={left:false,right:false,fire:false};
 
-function resize(){
- DPR=Math.min(devicePixelRatio||1,2);
- W=innerWidth;H=innerHeight;
- canvas.width=Math.floor(W*DPR);
- canvas.height=Math.floor(H*DPR);
- canvas.style.width=W+"px";
- canvas.style.height=H+"px";
- ctx.setTransform(DPR,0,0,DPR,0,0);
- stars=Array.from({length:100},()=>({
-  x:Math.random()*W,y:Math.random()*H,
-  s:Math.random()*2+.5,v:Math.random()*1.5+.4
- }));
- players.forEach(p=>p.y=H-85);
-}
-let stars=[];
-let players=[],bullets=[],enemies=[],particles=[];
-let keys={};
-let state="menu";
-let lastTime=0,spawnTime=0;
-let lastShot={1:0,2:0};
-let messageTimer=0;
+let money=Number(localStorage.ggMoney||0);
+let owned=JSON.parse(localStorage.ggOwned||'["basic"]');
+let weapon=localStorage.ggWeapon||'basic';
 
-addEventListener("resize",resize);
-resize();
+let state={score:0,lives:3,shield:0,money,over:false};
+let players={},asteroids=[],bullets=[],stars=[];
 
-/* =========================
-   الصوت
-========================= */
-let audio=null;
-
-function sound(freq=400,duration=.1,type="sawtooth"){
- if(muted)return;
- try{
-  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
-  if(audio.state==="suspended")audio.resume();
-  const osc=audio.createOscillator();
-  const gain=audio.createGain();
-  osc.type=type;
-  osc.frequency.setValueAtTime(freq,audio.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(50,audio.currentTime+duration);
-  gain.gain.setValueAtTime(.045,audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
-  osc.connect(gain);gain.connect(audio.destination);
-  osc.start();osc.stop(audio.currentTime+duration);
- }catch(e){}
+for(let i=0;i<90;i++){
+stars.push({x:Math.random()*960,y:Math.random()*540,s:Math.random()*2+.5,v:Math.random()*1.2+.3});
 }
 
-/* =========================
-   واجهة اللغة
-========================= */
-function applyUI(){
- const t=T[lang];
- document.documentElement.lang=lang;
- document.documentElement.dir=t.dir|| (lang==="ar"?"rtl":"ltr");
+function status(t){$('netStatus').textContent=t}
 
- $("langBtn").textContent=lang==="ar"?"English":"العربية";
- $("mode1").textContent=t.solo;
- $("mode2").textContent=t.duo;
- $("mode1").classList.toggle("active",mode==="1p");
- $("mode2").classList.toggle("active",mode==="2p");
+function ui(){
+$('lives').textContent=state.lives;
+$('score').textContent=state.score;
+$('money').textContent=state.money;
+$('shield').textContent=state.shield;
+$('players').textContent=(connected?2:1)+'/2';
+$('weaponStatus').textContent='السلاح الحالي: '+weapon;
 
- $("hudP2").style.display=mode==="2p"?"block":"none";
- $("card2").style.display=mode==="2p"?"block":"none";
+localStorage.ggMoney=state.money;
+localStorage.ggOwned=JSON.stringify(owned);
+localStorage.ggWeapon=weapon;
 
- $("lblP1").textContent=mode==="1p"?(lang==="ar"?"اللاعب":"Player"):t.p1;
- $("lblP2").textContent=t.p2;
- $("lblBest").textContent=t.best;
- $("shopLabel").textContent=t.shop;
- $("downloadLabel").textContent=t.download;
- $("shopTitle").textContent=t.shopTitle;
- $("closeShop").textContent=t.close;
- $("shopHint").textContent=t.hint;
-
- $("c1title").textContent=mode==="1p"?(lang==="ar"?"التحكم (المركبة الزرقاء)":"Controls (Blue Ship)"):t.c1;
- $("c1move").textContent=t.move1;
- $("c1fire").textContent=t.fire1;
- $("c2title").textContent=t.c2;
- $("c2move").textContent=t.move2;
- $("c2fire").textContent=t.fire2;
-
- if(state==="menu"){
-  $("title").textContent=mode==="1p"?t.title1:t.title2;
-  $("desc").textContent=mode==="1p"?t.desc1:t.desc2;
-  $("startBtn").textContent=t.start;
- }
- $("best").textContent=mode==="1p"?best1:best2;
- $("money").textContent=money;
- $("shopMoney").textContent=money;
- $("muteBtn").textContent=muted?"🔇":"🔊";
- $("menuShopBtn").textContent=lang==="ar"?"🛒 متجر الأسلحة":"🛒 Weapon Shop";
- updateHUD();
+document.querySelectorAll('[data-buy]').forEach(b=>{
+let w=b.dataset.buy;
+b.textContent=owned.includes(w)?'تجهيز '+w:'شراء '+w;
+});
 }
 
-function updateHUD(){
- if(players[0]){
-  $("s1").textContent=players[0].score;
-  $("hp1").textContent=players[0].alive?players[0].hp+"%":T[lang].over;
- }
- if(players[1]){
-  $("s2").textContent=players[1].score;
-  $("hp2").textContent=players[1].alive?players[1].hp+"%":T[lang].over;
- }
- $("money").textContent=money;
- $("shopMoney").textContent=money;
- $("best").textContent=mode==="1p"?best1:best2;
+function newPlayer(id,x){
+return {id,x,y:470,lives:3,shield:0,cool:0,alive:true};
 }
 
-/* =========================
-   المتجر
-========================= */
-function renderShop(){
- const t=T[lang];
- $("shopGrid").innerHTML="";
- weapons.forEach(w=>{
-  const has=owned.includes(w.id);
-  const active=equipped===w.id;
-  const item=document.createElement("div");
-  item.className="weapon"+(active?" equipped":"");
-
-  const title=lang==="ar"?w.name:w.en;
-  const desc=lang==="ar"?w.desc:w.edesc;
-
-  const h=document.createElement("h3");
-  h.textContent=title;
-  const p=document.createElement("p");
-  p.textContent=desc;
-  const price=document.createElement("div");
-  price.className="price";
-  price.textContent=w.price===0?t.free:"$"+w.price;
-  const btn=document.createElement("button");
-
-  if(active){
-   btn.textContent=t.equipped;
-   btn.disabled=true;
-   btn.className="equip";
-  }else if(has){
-   btn.textContent=t.equip;
-   btn.className="equip";
-   btn.onclick=()=>equipWeapon(w.id);
-  }else{
-   btn.textContent=t.buy;
-   btn.disabled=money<w.price;
-   btn.onclick=()=>buyWeapon(w.id);
-  }
-
-  item.append(h,p,price,btn);
-  $("shopGrid").appendChild(item);
- });
+function reset(){
+state={score:0,lives:3,shield:0,money,over:false};
+asteroids=[];
+bullets=[];
+players={};
+players[localId]=newPlayer(localId,460);
+if(isHost&&conn)players.guest=newPlayer('guest',570);
+running=true;
+last=performance.now();
+ui();
 }
 
-function buyWeapon(id){
- const w=weapons.find(x=>x.id===id);
- if(!w||owned.includes(id))return;
- if(money<w.price){
-  showMessage(T[lang].money);return;
- }
- money-=w.price;
- owned.push(id);
- equipped=id;
- saveData();
- sound(850,.2,"sine");
- showMessage(T[lang].purchased);
- renderShop();updateHUD();
+function drawShip(p,color){
+ctx.save();
+ctx.translate(p.x,p.y);
+ctx.fillStyle=color;
+ctx.beginPath();
+ctx.moveTo(0,-20);
+ctx.lineTo(18,15);
+ctx.lineTo(0,8);
+ctx.lineTo(-18,15);
+ctx.closePath();
+ctx.fill();
+if(p.shield>0){
+ctx.strokeStyle='#50eaff';
+ctx.lineWidth=3;
+ctx.beginPath();
+ctx.arc(0,0,27,0,Math.PI*2);
+ctx.stroke();
 }
-
-function equipWeapon(id){
- if(!owned.includes(id))return;
- equipped=id;
- saveData();
- sound(600,.1,"sine");
- renderShop();
-}
-
-function openShop(){
- renderShop();
- shopModal.classList.remove("hidden");
-}
-function closeShop(){shopModal.classList.add("hidden")}
-
-function showMessage(msg){
- $("gameMessage").textContent=msg;
- messageTimer=2;
-}
-
-/* =========================
-   حفظ البيانات
-========================= */
-function saveData(){
- STORE.set("galaxy_owned_weapons",JSON.stringify(owned));
- STORE.set("galaxy_equipped",equipped);
- STORE.set("galaxy_money",money);
- STORE.set("galaxy_best1",best1);
- STORE.set("galaxy_best2",best2);
- STORE.set("galaxy_lang",lang);
- STORE.set("galaxy_mode",mode);
- STORE.set("galaxy_muted",muted);
-}
-
-/* =========================
-   اللاعبون
-========================= */
-function makePlayer(id,x,color,hp){
- return {
-  id,x,y:H-85,r:21,hp,maxHp:hp,score:0,
-  color,speed:7.5,alive:true,invulnerable:0
- };
-}
-
-function startGame(){
- closeShop();
- players=mode==="1p"
- ?[makePlayer(1,W/2,"#38bdf8",120)]
- :[
-  makePlayer(1,W*.65,"#38bdf8",100),
-  makePlayer(2,W*.35,"#34d399",100)
- ];
- bullets=[];enemies=[];particles=[];
- lastShot={1:0,2:0};
- spawnTime=0;
- state="play";
- overlay.classList.add("hidden");
- $("gameMessage").textContent="";
- updateHUD();
-}
-
-function endGame(){
- state="gameover";
- const t=T[lang];
- let title=t.over,description="";
-
- if(mode==="1p"){
-  const score=players[0].score;
-  best1=Math.max(best1,score);
-  description=`${t.score}: ${score} | ${t.best}: ${best1} | $${money}`;
- }else{
-  const a=players[0].score,b=players[1].score;
-  best2=Math.max(best2,a+b);
-  title=a===b?t.draw:(a>b?t.win1:t.win2);
-  description=`${t.p1}: ${a} | ${t.p2}: ${b}`;
- }
- saveData();
- $("title").textContent=title;
- $("desc").textContent=description;
- $("startBtn").textContent=t.again;
- $("best").textContent=mode==="1p"?best1:best2;
- overlay.classList.remove("hidden");
-}
-
-/* =========================
-   الإطلاق والأسلحة
-========================= */
-function shoot(p,now){
- if(!p.alive||now-lastShot[p.id]<(weapons.find(w=>w.id===equipped)?.delay||175))return;
- lastShot[p.id]=now;
- const base={owner:p.id,y:p.y-25,vy:-12,color:p.color,damage:1};
-
- function add(x,damage=1,vy=-12,color=p.color,pierce=false){
-  bullets.push({...base,x,damage,vy,color,pierce});
- }
-
- if(equipped==="basic"){
-  add(p.x);
- }else if(equipped==="triple"){
-  add(p.x);add(p.x-12,1,-11);add(p.x+12,1,-11);
- }else if(equipped==="fire"){
-  add(p.x-9,2,-12,"#fb923c");
-  add(p.x+9,2,-12,"#fb923c");
- }else if(equipped==="pierce"){
-  add(p.x,3,-15,"#c084fc",true);
- }else if(equipped==="storm"){
-  [-2,-1,0,1,2].forEach(n=>add(p.x+n*9,2,-12,"#facc15"));
- }
- sound(p.id===1?680:520,.09);
-}
-
-/* =========================
-   النيازك والانفجارات
-========================= */
-function spawnMeteor(){
- const r=14+Math.random()*22;
- const big=r>27;
- enemies.push({
-  x:r+Math.random()*(W-r*2),y:-r,r,
-  hp:big?3:1,
-  maxHp:big?3:1,
-  vy:1.6+Math.random()*1.5+Math.min(
-   players.reduce((a,p)=>a+p.score,0)*.004,3
-  ),
-  rot:0,vrot:(Math.random()-.5)*.06,
-  big
- });
-}
-
-function explosion(x,y,color,count=16){
- for(let i=0;i<count;i++){
-  const a=Math.random()*Math.PI*2;
-  const s=Math.random()*4+1;
-  particles.push({
-   x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,
-   life:1,color,size:Math.random()*3+2
-  });
- }
-}
-
-function earn(amount){
- money+=amount;
- STORE.set("galaxy_money",money);
- updateHUD();
-}
-
-/* =========================
-   تحديث اللعبة
-========================= */
-function update(dt,now){
- stars.forEach(s=>{
-  s.y+=s.v*s.s*dt*.06;
-  if(s.y>H){s.y=0;s.x=Math.random()*W}
- });
-
- if(messageTimer>0){
-  messageTimer-=dt/1000;
-  if(messageTimer<=0)$("gameMessage").textContent="";
- }
-
- if(state!=="play")return;
-
- const step=Math.min(dt/16.67,2);
- const p1=players[0];
-
- if(mode==="1p"){
-  if(p1.alive){
-   if(keys.ArrowLeft||keys.KeyA)p1.x-=p1.speed*step;
-   if(keys.ArrowRight||keys.KeyD)p1.x+=p1.speed*step;
-   if(keys.Space||keys.Enter||keys.ArrowUp||keys.KeyW)shoot(p1,now);
-  }
- }else{
-  const p2=players[1];
-  if(p1.alive){
-   if(keys.ArrowLeft)p1.x-=p1.speed*step;
-   if(keys.ArrowRight)p1.x+=p1.speed*step;
-   if(keys.Enter||keys.ArrowUp)shoot(p1,now);
-  }
-  if(p2.alive){
-   if(keys.KeyA)p2.x-=p2.speed*step;
-   if(keys.KeyD)p2.x+=p2.speed*step;
-   if(keys.Space||keys.KeyW)shoot(p2,now);
-  }
- }
-
- players.forEach(p=>{
-  p.x=Math.max(p.r,Math.min(W-p.r,p.x));
- });
-
- spawnTime+=dt;
- const spawnDelay=mode==="1p"?950:780;
- if(spawnTime>=spawnDelay){
-  spawnTime=0;
-  spawnMeteor();
- }
-
- bullets.forEach(b=>{b.y+=b.vy*step});
-
- for(let i=bullets.length-1;i>=0;i--){
-  if(bullets[i].y<-30)bullets.splice(i,1);
- }
-
- for(let i=enemies.length-1;i>=0;i--){
-  const e=enemies[i];
-  e.y+=e.vy*step;
-  e.rot+=e.vrot*step;
-
-  let destroyed=false;
-
-  for(let j=bullets.length-1;j>=0;j--){
-   const b=bullets[j];
-   if(Math.hypot(e.x-b.x,e.y-b.y)<e.r+6){
-    e.hp-=b.damage;
-    explosion(b.x,b.y,b.color,5);
-    if(!b.pierce)bullets.splice(j,1);
-
-    if(e.hp<=0){
-     explosion(e.x,e.y,e.big?"#facc15":"#f97316",22);
-     const reward=e.big?5:1;
-     earn(reward);
-     const shooter=players.find(p=>p.id===b.owner);
-     if(shooter){
-      shooter.score+=e.big?25:10;
-      updateHUD();
-     }
-     sound(150,.2,"square");
-     enemies.splice(i,1);
-     destroyed=true;
-     break;
-    }
-   }
-  }
-
-  if(destroyed)continue;
-
-  for(const p of players){
-   if(p.alive&&now>p.invulnerable&&
-      Math.hypot(e.x-p.x,e.y-p.y)<e.r+p.r){
-    enemies.splice(i,1);
-    p.hp=Math.max(0,p.hp-15);
-    p.invulnerable=now+1000;
-    explosion(p.x,p.y,"#ef4444");
-    sound(90,.25);
-    if(p.hp<=0){
-     p.alive=false;
-     explosion(p.x,p.y,p.color,25);
-    }
-    updateHUD();
-    break;
-   }
-  }
-
-  if(enemies[i]&&e.y>H+e.r+20)enemies.splice(i,1);
- }
-
- for(let i=particles.length-1;i>=0;i--){
-  const p=particles[i];
-  p.x+=p.vx*step;p.y+=p.vy*step;
-  p.life-=dt/650;
-  if(p.life<=0)particles.splice(i,1);
- }
-
- if(players.length&&players.every(p=>!p.alive)){
-  endGame();
- }
-}
-
-/* =========================
-   الرسم
-========================= */
-function drawShip(p,now){
- if(!p.alive)return;
- const blink=now<p.invulnerable&&Math.floor(now/100)%2===0;
- ctx.save();
- ctx.translate(p.x,p.y);
- ctx.globalAlpha=blink?.4:1;
-
- ctx.shadowColor=p.color;
- ctx.shadowBlur=15;
- ctx.fillStyle=p.color;
- ctx.beginPath();
- ctx.moveTo(0,-27);
- ctx.lineTo(23,20);
- ctx.lineTo(0,12);
- ctx.lineTo(-23,20);
- ctx.closePath();
- ctx.fill();
-
- ctx.shadowBlur=0;
- ctx.fillStyle="#e0f2fe";
- ctx.beginPath();
- ctx.ellipse(0,-5,6,9,0,0,Math.PI*2);
- ctx.fill();
-
- ctx.fillStyle="#fb923c";
- ctx.beginPath();
- ctx.moveTo(-7,18);ctx.lineTo(0,30+Math.random()*5);ctx.lineTo(7,18);
- ctx.fill();
-
- if(mode==="2p"){
-  ctx.fillStyle="#fff";ctx.font="bold 12px Arial";
-  ctx.textAlign="center";ctx.fillText("P"+p.id,0,39);
- }
- ctx.restore();
-}
-
-function drawMeteor(e){
- ctx.save();
- ctx.translate(e.x,e.y);
- ctx.rotate(e.rot);
- ctx.fillStyle=e.big?"#64748b":"#475569";
- ctx.strokeStyle=e.big?"#facc15":"#f97316";
- ctx.lineWidth=2;
- ctx.beginPath();
- for(let a=0;a<8;a++){
-  const ang=a*Math.PI/4;
-  const r=e.r*(a%2===0?1:.78);
-  const x=Math.cos(ang)*r,y=Math.sin(ang)*r;
-  if(a===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
- }
- ctx.closePath();ctx.fill();ctx.stroke();
- ctx.restore();
-
- if(e.big){
-  ctx.fillStyle="#fff";ctx.fillRect(e.x-13,e.y-e.r-9,26,4);
-  ctx.fillStyle="#facc15";
-  ctx.fillRect(e.x-13,e.y-e.r-9,26*(e.hp/e.maxHp),4);
- }
+ctx.restore();
 }
 
 function draw(){
- ctx.clearRect(0,0,W,H);
+ctx.clearRect(0,0,960,540);
+ctx.fillStyle='#030711';
+ctx.fillRect(0,0,960,540);
 
- stars.forEach(s=>{
-  ctx.fillStyle="rgba(255,255,255,.7)";
-  ctx.fillRect(s.x,s.y,s.s,s.s);
- });
+ctx.fillStyle='#9dcfff';
+stars.forEach(s=>ctx.fillRect(s.x,s.y,s.s,s.s));
 
- const now=performance.now();
- if(state==="play")players.forEach(p=>drawShip(p,now));
+asteroids.forEach(a=>{
+ctx.fillStyle=a.big?'#a66b57':'#71849b';
+ctx.beginPath();
+ctx.arc(a.x,a.y,a.r,0,Math.PI*2);
+ctx.fill();
+});
 
- bullets.forEach(b=>{
-  ctx.save();
-  ctx.fillStyle=b.color;
-  ctx.shadowColor=b.color;
-  ctx.shadowBlur=12;
-  ctx.fillRect(b.x-3,b.y,6,17);
-  ctx.restore();
- });
+bullets.forEach(b=>{
+ctx.fillStyle=b.color||'#50eaff';
+ctx.fillRect(b.x-3,b.y-9,6,15);
+});
 
- enemies.forEach(drawMeteor);
+Object.values(players).forEach((p,i)=>{
+if(p.alive)drawShip(p,i===0?'#50eaff':'#ff6ca8');
+});
 
- particles.forEach(p=>{
-  ctx.save();
-  ctx.globalAlpha=Math.max(0,p.life);
-  ctx.fillStyle=p.color;
-  ctx.beginPath();
-  ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
-  ctx.fill();
-  ctx.restore();
- });
+if(!running){
+ctx.fillStyle='white';
+ctx.textAlign='center';
+ctx.font='bold 34px Arial';
+ctx.fillText(state.over?'انتهت الجولة':'حارس المجرة',480,240);
+ctx.font='20px Arial';
+ctx.fillText('اضغط ابدأ للانطلاق',480,280);
+}
 }
 
-/* =========================
-   حلقة التشغيل
-========================= */
-function loop(now){
- const dt=Math.min(now-lastTime||16,40);
- lastTime=now;
- update(dt,now);
- draw();
- requestAnimationFrame(loop);
+function send(type,data){
+if(conn&&conn.open&&!isHost)conn.send({type,data});
 }
-requestAnimationFrame(loop);
 
-/* =========================
-   الأحداث
-========================= */
-$("startBtn").addEventListener("click",startGame);
-$("mode1").addEventListener("click",()=>{
- if(state==="play")return;
- mode="1p";state="menu";applyUI();saveData();
+function broadcast(){
+if(conn&&conn.open&&isHost){
+conn.send({
+type:'snapshot',
+data:{
+players,asteroids,bullets,
+score:state.score,
+lives:state.lives,
+money:state.money,
+shield:state.shield,
+over:state.over
+}
 });
-$("mode2").addEventListener("click",()=>{
- if(state==="play")return;
- mode="2p";state="menu";applyUI();saveData();
+}
+}
+
+function shoot(p){
+if(p.cool>0)return;
+p.cool=weapon==='storm'?7:18;
+let offsets=weapon==='triple'?[-12,0,12]:[0];
+offsets.forEach(dx=>{
+bullets.push({
+x:p.x+dx,y:p.y-20,v:8,
+color:weapon==='fire'?'#ff8d4d':'#50eaff',
+pierce:weapon==='pierce'
 });
-$("langBtn").addEventListener("click",()=>{
- lang=lang==="ar"?"en":"ar";
- applyUI();saveData();
 });
-$("shopBtn").addEventListener("click",openShop);
-$("menuShopBtn").addEventListener("click",openShop);
-$("closeShop").addEventListener("click",closeShop);
-shopModal.addEventListener("click",e=>{
- if(e.target===shopModal)closeShop();
-});
-$("muteBtn").addEventListener("click",()=>{
- muted=!muted;applyUI();saveData();
-});
-$("downloadBtn").addEventListener("click",()=>{
- const blob=new Blob(
-  ["<!DOCTYPE html>\n"+document.documentElement.outerHTML],
-  {type:"text/html;charset=utf-8"}
- );
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;a.download="Galaxy-Guard.html";
- document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function hostInput(data){
+let p=players.guest;
+if(!p)return;
+p.x=Math.max(25,Math.min(935,p.x+data.dx*6));
+if(data.fire)shoot(p);
+}
+
+function update(dt){
+stars.forEach(s=>{
+s.y+=s.v*dt*.06;
+if(s.y>540){s.y=0;s.x=Math.random()*960}
 });
 
-addEventListener("keydown",e=>{
- keys[e.code]=true;
- if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code))
-  e.preventDefault();
- if(e.code==="KeyB"&&state==="play")openShop();
- if(e.code==="Escape")closeShop();
-});
-addEventListener("keyup",e=>keys[e.code]=false);
-addEventListener("blur",()=>{keys={}});
+if(isHost||!connected){
+let p=players[localId];
 
-applyUI();
-renderShop();
+if(p){
+let dx=(keys.right?1:0)-(keys.left?1:0);
+p.x=Math.max(25,Math.min(935,p.x+dx*5*dt*.06));
+if(keys.fire&&performance.now()>nextShot){
+shoot(p);
+nextShot=performance.now()+180;
+}
+}
+
+if(performance.now()>nextRock){
+asteroids.push({
+x:30+Math.random()*900,
+y:-30,
+r:Math.random()*13+12,
+big:Math.random()<.17,
+hp:1,
+v:2+Math.random()*2
+});
+nextRock=performance.now()+650;
+}
+
+asteroids.forEach(a=>a.y+=a.v*dt*.06);
+bullets.forEach(b=>b.y-=b.v*dt*.06);
+
+for(let i=asteroids.length-1;i>=0;i--){
+let a=asteroids[i];
+
+if(a.y>580){
+asteroids.splice(i,1);
+continue;
+}
+
+for(let j=bullets.length-1;j>=0;j--){
+let b=bullets[j];
+if(Math.hypot(a.x-b.x,a.y-b.y)<a.r+5){
+if(!b.pierce)bullets.splice(j,1);
+asteroids.splice(i,1);
+state.score+=a.big?20:10;
+state.money+=a.big?5:2;
+money=state.money;
+ui();
+break;
+}
+}
+
+if(players[localId]&&Math.hypot(a.x-players[localId].x,a.y-players[localId].y)<a.r+18){
+asteroids.splice(i,1);
+if(state.shield>0)state.shield--;
+else state.lives--;
+if(state.lives<=0){
+state.over=true;
+running=false;
+}
+ui();
+}
+}
+
+bullets=bullets.filter(b=>b.y>-20);
+if(isHost)broadcast();
+
+}else{
+let dx=(keys.right?1:0)-(keys.left?1:0);
+send('input',{dx,fire:keys.fire});
+}
+}
+
+function frame(t){
+let dt=Math.min(40,t-last||16);
+last=t;
+if(running)update(dt);
+draw();
+requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.addEventListener('keydown',e=>{
+if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;
+if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;
+if(e.code==='Space'){e.preventDefault();keys.fire=true;}
+});
+
+window.addEventListener('keyup',e=>{
+if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;
+if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;
+if(e.code==='Space')keys.fire=false;
+});
+
+function bindHold(id,k){
+let el=$(id);
+el.addEventListener('pointerdown',e=>{
+e.preventDefault();
+keys[k]=true;
+el.setPointerCapture(e.pointerId);
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
+el.addEventListener(ev,()=>keys[k]=false);
+});
+}
+
+bindHold('leftBtn','left');
+bindHold('rightBtn','right');
+bindHold('fireBtn','fire');
+
+$('startBtn').onclick=()=>{
+if(connected&&!isHost){
+send('restart',{});
+return;
+}
+reset();
+};
+
+$('createBtn').onclick=()=>{
+if(!window.Peer){status('تعذر تحميل خدمة الاتصال.');return;}
+if(peer)peer.destroy();
+peer=new Peer();
+status('جارٍ إنشاء الغرفة...');
+
+peer.on('open',id=>{
+$('roomCode').textContent=id;
+isHost=true;
+connected=false;
+reset();
+status('الغرفة جاهزة. أرسل الرمز لصديقك.');
+$('leaveBtn').disabled=false;
+});
+
+peer.on('connection',c=>{
+if(conn){c.close();return;}
+conn=c;
+setupConn(c,true);
+});
+
+peer.on('error',e=>status('خطأ اتصال: '+e.type));
+};
+
+$('joinBtn').onclick=()=>{
+let code=$('joinInput').value.trim();
+if(!code){status('اكتب رمز الغرفة.');return;}
+if(peer)peer.destroy();
+peer=new Peer();
+status('جارٍ الاتصال...');
+
+peer.on('open',()=>{
+conn=peer.connect(code,{reliable:true});
+setupConn(conn,false);
+});
+
+peer.on('error',e=>status('تعذر الاتصال: '+e.type));
+};
+
+function setupConn(c,host){
+conn=c;
+isHost=host;
+
+c.on('open',()=>{
+connected=true;
+$('leaveBtn').disabled=false;
+ui();
+status(host?'انضم لاعب إلى الغرفة!':'تم الاتصال بالمضيف.');
+if(host){
+players.guest=newPlayer('guest',570);
+broadcast();
+}else{
+c.send({type:'hello'});
+}
+});
+
+c.on('data',msg=>{
+if(isHost){
+if(msg.type==='input')hostInput(msg.data);
+if(msg.type==='restart')reset();
+if(msg.type==='hello'){
+players.guest=newPlayer('guest',570);
+broadcast();
+}
+}else if(msg.type==='snapshot'){
+let d=msg.data;
+players=d.players;
+asteroids=d.asteroids;
+bullets=d.bullets;
+state.score=d.score;
+state.lives=d.lives;
+state.money=d.money;
+state.shield=d.shield;
+state.over=d.over;
+running=!d.over;
+ui();
+}
+}
+);
+
+c.on('close',()=>{
+connected=false;
+conn=null;
+ui();
+status('انقطع اتصال اللاعب الآخر.');
+if(isHost)delete players.guest;
+});
+
+c.on('error',()=>status('حدث خطأ في الاتصال.'));
+}
+
+$('leaveBtn').onclick=()=>{
+if(conn)conn.close();
+if(peer)peer.destroy();
+conn=null;
+peer=null;
+connected=false;
+isHost=false;
+$('roomCode').textContent='—';
+$('leaveBtn').disabled=true;
+reset();
+status('تمت مغادرة الغرفة.');
+ui();
+};
+
+document.querySelectorAll('[data-buy]').forEach(b=>{
+b.onclick=()=>{
+let w=b.dataset.buy;
+let cost={triple:30,fire:50,pierce:70,storm:100}[w];
+
+if(owned.includes(w)){
+weapon=w;
+}else if(state.money>=cost){
+state.money-=cost;
+money=state.money;
+owned.push(w);
+weapon=w;
+}else{
+status('لا تملك نقوداً كافية.');
+return;
+}
+
+ui();
+};
+});
+
+$('shieldBtn').onclick=()=>{
+if(state.money>=25){
+state.money-=25;
+state.shield++;
+money=state.money;
+ui();
+}else status('لا تملك نقوداً كافية.');
+};
+
+$('soundBtn').onclick=()=>{
+status('الصوت غير مفعّل في هذه النسخة.');
+};
+
+ui();
+draw();
+})();
 </script>
 </body>
 </html>

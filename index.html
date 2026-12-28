@@ -51,6 +51,16 @@
   .pill-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--p1); }
   .pill-btn:disabled { opacity: .45; cursor: not-allowed; }
 
+  /* Stage banner */
+  #stageBanner {
+    position: fixed; top: 22%; left: 50%; transform: translate(-50%, -50%); z-index: 25;
+    background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.65);
+    border-radius: 18px; padding: 14px 28px; font-size: clamp(20px, 4vw, 30px); font-weight: 800;
+    color: var(--gold); text-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+    opacity: 0; pointer-events: none; transition: opacity .25s ease;
+  }
+  #stageBanner.show { opacity: 1; }
+
   /* Overlay Menu */
   #overlay {
     position: fixed; inset: 0; z-index: 30; background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(8px);
@@ -69,7 +79,7 @@
   .subtitle { margin: 0 0 16px; color: #cbd5e1; font-size: 14.5px; line-height: 1.65; }
   .mode-switch {
     display: inline-flex; gap: 6px; background: rgba(2, 6, 23, 0.78); padding: 6px;
-    border-radius: 999px; border: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; justify-content: center;
+    border-radius: 999px; border: 1px solid var(--border); margin-bottom: 12px; flex-wrap: wrap; justify-content: center;
   }
   .mode-btn {
     border: none; border-radius: 999px; padding: 9px 18px; font-size: 14px; font-weight: 700;
@@ -144,10 +154,12 @@
 <body>
 
 <canvas id="game"></canvas>
+<div id="stageBanner"></div>
 
 <div id="hud">
   <div class="hud-group">
     <div class="badge p1-color"><span id="lblP1">اللاعب 1</span>: <span id="s1">0</span> | <span id="lblHp1">الدرع</span>: <span id="hp1">120%</span></div>
+    <div class="badge" id="hudStage" style="display:none;"><span id="lblStage">المرحلة</span>: <span id="stageVal">1</span> (<span id="stageProg">0/120</span>)</div>
     <div class="badge gold-color"><span id="lblMoney">الرصيد</span>: $<span id="money">0</span></div>
     <div class="badge"><span id="lblBest">أعلى نتيجة</span>: <span id="best">0</span></div>
     <div class="badge p2-color" id="hudP2" style="display:none;"><span id="lblP2">اللاعب 2</span>: <span id="s2">0</span> | <span id="lblHp2">الدرع</span>: <span id="hp2">100%</span></div>
@@ -182,6 +194,11 @@
       <button class="mode-btn active" id="mode1Btn" type="button">فردي (1P)</button>
       <button class="mode-btn" id="mode2Btn" type="button">لاعبان محلي (2P)</button>
       <button class="mode-btn" id="modeNetBtn" type="button">غرفة أونلاين</button>
+    </div>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" id="playEndlessBtn" type="button">اللعب اللانهائي</button>
+      <button class="mode-btn" id="playLevelsBtn" type="button">مود المراحل (Levels)</button>
     </div>
 
     <div class="cards-row">
@@ -270,6 +287,8 @@
     ar: {
       dir: "rtl", lang: "ar", toggle: "English", menu: "القائمة",
       mode1: "فردي (1P)", mode2: "لاعبان محلي (2P)", modeNet: "غرفة أونلاين",
+      playEndless: "اللعب اللانهائي", playLevels: "مود المراحل (Levels)",
+      stage: "المرحلة", stageCleared: (st, bonus) => `المرحلة ${st} (+$${bonus})`,
       solo: "اللاعب", p1: "اللاعب 1", p2: "اللاعب 2", shield: "الدرع", destroyed: "مدمّر",
       best: "أعلى نتيجة", money: "الرصيد", shopBtn: "المتجر (B)", download: "تحميل اللعبة",
       menuShop: "متجر الأسلحة", shopTitle: "متجر الأسلحة", shopHint: "النيزك الصغير = $1 | النيزك الكبير = $5",
@@ -282,13 +301,15 @@
       p1t: "اللاعب 1 (الأزرق)", p1m: "الحركة: الأسهم يمين / يسار", p1f: "الإطلاق: Enter أو السهم للأعلى",
       p2t: "اللاعب 2 (الأخضر)", p2m: "الحركة: A / D", p2f: "الإطلاق: Space أو W",
       start: "ابدأ المعركة", restart: "جولة جديدة", over: "انتهت الجولة!",
-      sum1: (s, b, m) => `نقاطك: ${s} | أعلى نتيجة: ${b} | رصيدك: $${m}`,
+      sum1: (s, b, m, st) => `نقاطك: ${s} | أعلى نتيجة: ${b} | رصيدك: $${m}${st ? ` | أعلى مرحلة: ${st}` : ""}`,
       draw: "تعادل!", win1: "الفائز: اللاعب 1!", win2: "الفائز: اللاعب 2!",
       sum2: (s1, s2, m) => `اللاعب 1: ${s1} | اللاعب 2: ${s2} | الرصيد: $${m}`
     },
     en: {
       dir: "ltr", lang: "en", toggle: "العربية", menu: "Menu",
       mode1: "Solo (1P)", mode2: "Local 2P", modeNet: "Online Room",
+      playEndless: "Endless Mode", playLevels: "Levels Mode",
+      stage: "Stage", stageCleared: (st, bonus) => `Stage ${st} (+$${bonus})`,
       solo: "Player", p1: "Player 1", p2: "Player 2", shield: "Shield", destroyed: "Destroyed",
       best: "Best", money: "Cash", shopBtn: "Shop (B)", download: "Download Game",
       menuShop: "Weapons Shop", shopTitle: "Weapons Shop", shopHint: "Small meteor = $1 | Large meteor = $5",
@@ -301,7 +322,7 @@
       p1t: "Player 1 (Blue)", p1m: "Move: Left / Right Arrows", p1f: "Fire: Enter or Up Arrow",
       p2t: "Player 2 (Green)", p2m: "Move: A / D", p2f: "Fire: Space or W",
       start: "Start Battle", restart: "Play Again", over: "Game Over!",
-      sum1: (s, b, m) => `Score: ${s} | Best: ${b} | Cash: $${m}`,
+      sum1: (s, b, m, st) => `Score: ${s} | Best: ${b} | Cash: $${m}${st ? ` | Best Stage: ${st}` : ""}`,
       draw: "Draw!", win1: "Winner: Player 1!", win2: "Winner: Player 2!",
       sum2: (s1, s2, m) => `P1: ${s1} | P2: ${s2} | Cash: $${m}`
     }
@@ -309,12 +330,16 @@
 
   let lang = Storage.get("galaxy_lang", "ar") === "en" ? "en" : "ar";
   let mode = ["1p", "2p", "net"].includes(Storage.get("galaxy_mode", "1p")) ? Storage.get("galaxy_mode", "1p") : "1p";
+  let playStyle = Storage.get("galaxy_play_style", "endless") === "levels" ? "levels" : "endless";
   let muted = Storage.get("galaxy_muted", "0") === "1";
   let money = Math.max(0, Number(Storage.get("galaxy_money", 0)) || 0);
   let owned = Storage.getOwned(); if (!owned.includes("basic")) owned.push("basic");
   let equipped = Storage.get("galaxy_equipped_weapon", "basic"); if (!owned.includes(equipped)) equipped = "basic";
   let best1P = Math.max(0, Number(Storage.get("space_1p_best", 0)) || 0);
   let best2P = Math.max(0, Number(Storage.get("space_2p_best", 0)) || 0);
+  let bestStage = Math.max(1, Number(Storage.get("galaxy_best_stage", 1)) || 1);
+
+  let stage = 1, stageScore = 0, stageTarget = 120, bannerTimer = null;
 
   let peer = null, conn = null, isHost = false, connected = false;
   let guestInput = { dx: 0, fire: false, nova: false };
@@ -325,7 +350,18 @@
   let keys = {}, pointerX = null, pointerDown = false, spawnAcc = 0, syncAcc = 0, lastTime = performance.now();
 
   const canvas = byId("game"), ctx = canvas.getContext("2d");
-  const overlay = byId("overlay"), shopModal = byId("shopModal"), shopGrid = byId("shopGrid"), touchPad = byId("touchPad");
+  const overlay = byId("overlay"), shopModal = byId("shopModal"), shopGrid = byId("shopGrid"), touchPad = byId("touchPad"), stageBanner = byId("stageBanner");
+
+  function calcStageTarget(st) {
+    return 120 + (st - 1) * 140;
+  }
+
+  function showStageBanner(text) {
+    stageBanner.textContent = text;
+    stageBanner.classList.add("show");
+    if (bannerTimer) clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => stageBanner.classList.remove("show"), 1800);
+  }
 
   function resizeCanvas() {
     canvas.width = window.innerWidth;
@@ -383,6 +419,8 @@
       if (s) s.classList.remove("open");
       const o = clone.querySelector("#overlay");
       if (o) o.classList.remove("hidden");
+      const b = clone.querySelector("#stageBanner");
+      if (b) b.classList.remove("show");
       const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
       const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -398,6 +436,10 @@
     byId("money").textContent = money;
     byId("shopMoney").textContent = money;
     byId("best").textContent = getBest();
+    byId("hudStage").style.display = playStyle === "levels" ? "block" : "none";
+    byId("lblStage").textContent = t.stage;
+    byId("stageVal").textContent = stage;
+    byId("stageProg").textContent = `${stageScore}/${stageTarget}`;
     if (players[0]) {
       byId("s1").textContent = players[0].score;
       byId("hp1").textContent = players[0].alive ? players[0].hp + "%" : t.destroyed;
@@ -459,6 +501,11 @@
     byId("mode2Btn").classList.toggle("active", mode === "2p");
     byId("modeNetBtn").classList.toggle("active", mode === "net");
 
+    byId("playEndlessBtn").textContent = t.playEndless;
+    byId("playLevelsBtn").textContent = t.playLevels;
+    byId("playEndlessBtn").classList.toggle("active", playStyle === "endless");
+    byId("playLevelsBtn").classList.toggle("active", playStyle === "levels");
+
     byId("netBox").classList.toggle("open", mode === "net");
     byId("hudNet").style.display = mode === "net" ? "block" : "none";
     const showP2 = mode === "2p" || (mode === "net" && connected);
@@ -486,7 +533,7 @@
     } else if (state === "gameover" && players.length) {
       if (mode === "1p") {
         byId("title").textContent = t.over;
-        byId("desc").textContent = t.sum1(players[0].score, best1P, money);
+        byId("desc").textContent = t.sum1(players[0].score, best1P, money, playStyle === "levels" ? bestStage : 0);
       } else if (players.length === 2) {
         const [p1, p2] = players;
         byId("title").textContent = p1.score > p2.score ? t.win1 : p2.score > p1.score ? t.win2 : t.draw;
@@ -505,6 +552,12 @@
     applyUI();
   }
 
+  function switchPlayStyle(ps) {
+    playStyle = ps; Storage.set("galaxy_play_style", ps);
+    if (state === "gameover") state = "menu";
+    applyUI();
+  }
+
   byId("menuBtn").addEventListener("click", () => {
     toggleShop(false);
     state = "menu";
@@ -514,6 +567,8 @@
   byId("mode1Btn").addEventListener("click", () => switchMode("1p"));
   byId("mode2Btn").addEventListener("click", () => switchMode("2p"));
   byId("modeNetBtn").addEventListener("click", () => switchMode("net"));
+  byId("playEndlessBtn").addEventListener("click", () => switchPlayStyle("endless"));
+  byId("playLevelsBtn").addEventListener("click", () => switchPlayStyle("levels"));
   byId("langBtn").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; Storage.set("galaxy_lang", lang); applyUI(); });
   byId("muteBtn").addEventListener("click", () => { muted = !muted; Storage.set("galaxy_muted", muted ? "1" : "0"); applyUI(); });
   byId("downloadBtn").addEventListener("click", downloadGameFile);
@@ -550,6 +605,7 @@
 
   function startGame() {
     toggleShop(false);
+    stage = 1; stageScore = 0; stageTarget = calcStageTarget(1);
     if (mode === "2p") {
       players = [
         { id: 1, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: "#38bdf8", alive: true, lastShot: 0, lastNova: 0, invuln: 0 },
@@ -565,6 +621,7 @@
     }
     bullets = []; enemies = []; particles = []; popups = []; spawnAcc = 0;
     state = "play"; overlay.classList.add("hidden"); applyUI();
+    if (playStyle === "levels") showStageBanner(I18N[lang].stage + " 1");
     if (mode === "net" && isHost) broadcastNet();
   }
 
@@ -616,11 +673,14 @@
 
   function spawnEnemy() {
     const totalScore = players.reduce((s, p) => s + p.score, 0);
-    const isLarge = Math.random() < 0.34, r = isLarge ? 30 + Math.random() * 11 : 17 + Math.random() * 8;
+    const largeChance = playStyle === "levels" ? Math.min(0.65, 0.28 + stage * 0.06) : 0.34;
+    const isLarge = Math.random() < largeChance, r = isLarge ? 30 + Math.random() * 11 : 17 + Math.random() * 8;
+    const speedBoost = playStyle === "levels" ? (stage - 1) * 24 : Math.min(totalScore * 0.35, 190);
     enemies.push({
       id: Math.random(), x: r + Math.random() * Math.max(40, canvas.width - r * 2), y: -r, r,
-      isLarge, reward: isLarge ? 5 : 1, vy: 115 + Math.random() * 75 + Math.min(totalScore * 0.35, 190),
-      hp: isLarge ? 3 : 1, rot: 0, vrot: (Math.random() - 0.5) * 3.5
+      isLarge, reward: isLarge ? 5 : 1, vy: 115 + Math.random() * 75 + speedBoost,
+      hp: isLarge ? (playStyle === "levels" ? 3 + Math.floor((stage - 1) / 3) : 3) : 1,
+      rot: 0, vrot: (Math.random() - 0.5) * 3.5
     });
   }
 
@@ -637,6 +697,10 @@
         type: "snapshot",
         data: {
           state,
+          playStyle,
+          stage,
+          stageScore,
+          stageTarget,
           best: best2P,
           players: players.map(p => ({ id: p.id, x: p.x / canvas.width, y: p.y / canvas.height, r: p.r, hp: p.hp, score: p.score, color: p.color, alive: p.alive })),
           enemies: enemies.map(e => ({ x: e.x / canvas.width, y: e.y / canvas.height, r: e.r, isLarge: e.isLarge, rot: e.rot })),
@@ -661,7 +725,9 @@
 
     const now = performance.now();
     spawnAcc += dt;
-    if (spawnAcc >= (mode === "1p" ? 1.05 : 0.85)) { spawnAcc = 0; spawnEnemy(); }
+    const baseInterval = mode === "1p" ? 1.05 : 0.85;
+    const spawnInterval = playStyle === "levels" ? Math.max(0.32, baseInterval - (stage - 1) * 0.08) : baseInterval;
+    if (spawnAcc >= spawnInterval) { spawnAcc = 0; spawnEnemy(); }
 
     const p1 = players[0], p2 = players[1];
     if (mode === "2p") {
@@ -718,8 +784,22 @@
             money += e.reward; saveEconomy();
             popups.push({ x: e.x, y: e.y, text: `+$${e.reward}`, life: 1 });
             enemies.splice(i, 1);
+            const pts = e.isLarge ? 25 : 10;
             const sh = players.find((pl) => pl.id === b.owner);
-            if (sh) { sh.score += e.isLarge ? 25 : 10; saveBest(sh.score); }
+            if (sh) { sh.score += pts; saveBest(sh.score); }
+            if (playStyle === "levels") {
+              stageScore += pts;
+              if (stageScore >= stageTarget) {
+                const bonus = stage * 15;
+                money += bonus; saveEconomy();
+                stage += 1;
+                stageScore = 0;
+                stageTarget = calcStageTarget(stage);
+                if (stage > bestStage) { bestStage = stage; Storage.set("galaxy_best_stage", bestStage); }
+                showStageBanner(I18N[lang].stageCleared(stage, bonus));
+                playSound(780, "triangle", 0.35, 0.08);
+              }
+            }
             updateHUD();
           }
           break;
@@ -877,6 +957,10 @@
       } else if (msg.type === "snapshot") {
         const d = msg.data || {};
         state = d.state || "menu";
+        if (d.playStyle === "levels" || d.playStyle === "endless") playStyle = d.playStyle;
+        if (typeof d.stage === "number") stage = d.stage;
+        if (typeof d.stageScore === "number") stageScore = d.stageScore;
+        if (typeof d.stageTarget === "number") stageTarget = d.stageTarget;
         overlay.classList.toggle("hidden", state === "play");
         players = (d.players || []).map(p => ({ ...p, x: (Number(p.x) || 0.5) * canvas.width, y: (Number(p.y) || 0.85) * canvas.height, speed: 490, lastShot: 0, lastNova: 0, invuln: 0 }));
         enemies = (d.enemies || []).map(e => ({ ...e, x: (Number(e.x) || 0.5) * canvas.width, y: (Number(e.y) || 0) * canvas.height, hp: 1, vy: 0, vrot: 0, reward: 1, id: Math.random() }));

@@ -49,6 +49,7 @@
     transition: transform .12s ease, border-color .15s ease;
   }
   .pill-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--p1); }
+  .pill-btn.active-tab { background: linear-gradient(135deg, var(--p1), var(--p2)); color: #020617; border-color: transparent; }
   .pill-btn:disabled { opacity: .45; cursor: not-allowed; }
 
   /* Stage banner */
@@ -118,18 +119,33 @@
   }
   #shopModal.open { display: flex; }
   .shop-box {
-    width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto;
+    width: 100%; max-width: 860px; max-height: 90vh; overflow-y: auto;
     background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 22px; padding: 20px;
   }
-  .shop-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .shop-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .shop-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .skin-filters { display: none; gap: 6px; flex-wrap: wrap; align-items: center; margin-inline-start: auto; }
+  .skin-filters.open { display: flex; }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
   .w-card {
     background: rgba(2, 6, 23, 0.85); border: 1px solid var(--border); border-radius: 16px;
     padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
   }
   .w-card.equipped { border-color: var(--p2); box-shadow: 0 0 15px rgba(52, 211, 153, 0.16); }
-  .w-name { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
-  .w-desc { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+  .skin-swatch {
+    width: 100%; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18);
+    margin-bottom: 8px; position: relative; overflow: hidden;
+  }
+  .skin-swatch.embroidered::after {
+    content: ""; position: absolute; inset: 4px; border: 2px dashed rgba(255, 255, 255, 0.82); border-radius: 9px;
+  }
+  .tag-pill {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    margin-bottom: 6px; background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .tag-pill.emb { background: rgba(250, 204, 21, 0.16); color: #fde047; border-color: rgba(250, 204, 21, 0.45); }
+  .w-name { font-size: 15.5px; font-weight: 800; margin-bottom: 4px; }
+  .w-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.45; }
   .w-price { font-size: 14px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
   .w-btn { width: 100%; border: none; border-radius: 10px; padding: 9px 12px; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--p1); color: #020617; }
   .w-btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -188,7 +204,7 @@
 <div id="overlay">
   <div class="menu-box">
     <h1 id="title">حارس المجرة</h1>
-    <p class="subtitle" id="desc">حطّم النيازك لجمع المال (صغير $1، كبير $5) واشترِ أسلحة أقوى!</p>
+    <p class="subtitle" id="desc">حطّم النيازك لجمع المال (صغير $1، كبير $5، متعرّج $3، مدرّع $8) واشترِ أسلحة و100 سكن!</p>
 
     <div class="mode-switch">
       <button class="mode-btn active" id="mode1Btn" type="button">فردي (1P)</button>
@@ -231,7 +247,7 @@
 
     <div class="menu-cta">
       <button id="startBtn" type="button">ابدأ المعركة</button>
-      <button class="pill-btn" id="menuShopBtn" type="button">متجر الأسلحة</button>
+      <button class="pill-btn" id="menuShopBtn" type="button">متجر الأسلحة والسكنات</button>
     </div>
   </div>
 </div>
@@ -240,12 +256,21 @@
   <div class="shop-box">
     <div class="shop-top">
       <div>
-        <strong id="shopTitle" style="font-size:20px;color:#38bdf8;">متجر الأسلحة</strong>
-        <div id="shopHint" style="font-size:13px;color:#94a3b8;">النيزك الصغير = $1 | النيزك الكبير = $5</div>
+        <strong id="shopTitle" style="font-size:20px;color:#38bdf8;">متجر الأسلحة والسكنات</strong>
+        <div id="shopHint" style="font-size:13px;color:#94a3b8;">النيزك الصغير = $1 | الكبير = $5 | المتعرّج = $3 | المدرّع = $8</div>
       </div>
       <div style="display:flex;align-items:center;gap:10px;">
         <span class="badge gold-color"><span id="shopMoneyLbl">الرصيد</span>: $<span id="shopMoney">0</span></span>
         <button class="pill-btn" id="closeShopBtn" type="button">إغلاق</button>
+      </div>
+    </div>
+    <div class="shop-tabs">
+      <button class="pill-btn active-tab" id="tabWeaponsBtn" type="button">الأسلحة (10)</button>
+      <button class="pill-btn" id="tabSkinsBtn" type="button">السكنات (100)</button>
+      <div class="skin-filters" id="skinFilters">
+        <button class="pill-btn active-tab" id="filterAllBtn" type="button">الكل</button>
+        <button class="pill-btn" id="filterEmbBtn" type="button">مطرّز</button>
+        <button class="pill-btn" id="filterPlainBtn" type="button">غير مطرّز</button>
       </div>
     </div>
     <div class="shop-grid" id="shopGrid"></div>
@@ -260,13 +285,13 @@
   const Storage = {
     get(k, f) { try { const v = window.localStorage.getItem(k); return v === null ? f : v; } catch (_) { return f; } },
     set(k, v) { try { window.localStorage.setItem(k, String(v)); } catch (_) {} },
-    getOwned() {
+    getList(key, fallback) {
       try {
-        const r = window.localStorage.getItem("galaxy_owned_weapons");
-        if (!r) return ["basic"];
+        const r = window.localStorage.getItem(key);
+        if (!r) return fallback.slice();
         const p = JSON.parse(r);
-        return Array.isArray(p) && p.length ? p : ["basic"];
-      } catch (_) { return ["basic"]; }
+        return Array.isArray(p) && p.length ? p : fallback.slice();
+      } catch (_) { return fallback.slice(); }
     }
   };
 
@@ -283,6 +308,28 @@
     { id: "galaxy",  price: 450, cooldown: 150, color: "#f472b6", arName: "فوضى المجرة",    enName: "Galaxy Chaos",   arDesc: "7 طلقات متسارعة بضرر 2.",            enDesc: "7-way rapid barrage (dmg 2)." }
   ];
 
+  const SKINS = Array.from({ length: 100 }, (_, i) => {
+    const idx = i + 1;
+    const hue = Math.round((i * 3.6) % 360);
+    const sat = 78 + (i % 3) * 9;
+    const light = 50 + (i % 4) * 5;
+    const embroidered = i % 2 === 1;
+    const price = i === 0 ? 0 : (15 + i * 12) + (embroidered ? 25 : 0);
+    const accent = `hsl(${(hue + 180) % 360}, 95%, 72%)`;
+    return {
+      id: "skin_" + idx,
+      num: idx,
+      color: `hsl(${hue}, ${sat}%, ${light}%)`,
+      accent,
+      embroidered,
+      price,
+      arName: `سكن #${idx}`,
+      enName: `Skin #${idx}`,
+      arDesc: embroidered ? "مطرز بزخرفة هندسية مضيئة." : "لون سادة ناعم بدون تطريز.",
+      enDesc: embroidered ? "Embroidered with glowing trim." : "Clean plain finish."
+    };
+  });
+
   const I18N = {
     ar: {
       dir: "rtl", lang: "ar", toggle: "English", menu: "القائمة",
@@ -291,11 +338,15 @@
       stage: "المرحلة", stageCleared: (st, bonus) => `المرحلة ${st} (+$${bonus})`,
       solo: "اللاعب", p1: "اللاعب 1", p2: "اللاعب 2", shield: "الدرع", destroyed: "مدمّر",
       best: "أعلى نتيجة", money: "الرصيد", shopBtn: "المتجر (B)", download: "تحميل اللعبة",
-      menuShop: "متجر الأسلحة", shopTitle: "متجر الأسلحة", shopHint: "النيزك الصغير = $1 | النيزك الكبير = $5",
+      menuShop: "متجر الأسلحة والسكنات", shopTitle: "متجر الأسلحة والسكنات",
+      shopHint: "النيزك الصغير = $1 | الكبير = $5 | المتعرّج = $3 | المدرّع = $8",
+      tabWeapons: "الأسلحة (10)", tabSkins: "السكنات (100)",
+      filterAll: "الكل", filterEmb: "مطرّز", filterPlain: "غير مطرّز",
+      embTag: "مطرّز", plainTag: "غير مطرّز",
       close: "إغلاق", buy: "شراء", equip: "تجهيز", equipped: "مجهّز", free: "مجاني",
       t1: "حارس المجرة - فردي", t2: "حارس المجرة - لاعبان", tNet: "حارس المجرة - أونلاين",
-      d1: "حطّم النيازك لجمع المال (صغير $1، كبير $5) واشترِ أسلحة أقوى!",
-      d2: "تعاونا أو تنافسا على نفس الجهاز واجمعا المال للأسلحة!",
+      d1: "حطّم النيازك لجمع المال واشترِ أسلحة و100 سكن (مطرّز أو غير مطرّز)!",
+      d2: "تعاونا أو تنافسا على نفس الجهاز واجمعا المال للأسلحة والسكنات!",
       dNet: "أنشئ غرفة أو انضم برمز صديقك للعب عبر الإنترنت.",
       c1t: "التحكم (المركبة الزرقاء)", c1m: "الحركة: الأسهم أو A / D أو الفأرة", c1f: "الإطلاق: Space أو Enter أو السهم للأعلى (Shift: موجة)",
       p1t: "اللاعب 1 (الأزرق)", p1m: "الحركة: الأسهم يمين / يسار", p1f: "الإطلاق: Enter أو السهم للأعلى",
@@ -312,10 +363,14 @@
       stage: "Stage", stageCleared: (st, bonus) => `Stage ${st} (+$${bonus})`,
       solo: "Player", p1: "Player 1", p2: "Player 2", shield: "Shield", destroyed: "Destroyed",
       best: "Best", money: "Cash", shopBtn: "Shop (B)", download: "Download Game",
-      menuShop: "Weapons Shop", shopTitle: "Weapons Shop", shopHint: "Small meteor = $1 | Large meteor = $5",
+      menuShop: "Weapons & Skins Shop", shopTitle: "Weapons & Skins Shop",
+      shopHint: "Small = $1 | Large = $5 | Zigzag = $3 | Armored = $8",
+      tabWeapons: "Weapons (10)", tabSkins: "Skins (100)",
+      filterAll: "All", filterEmb: "Embroidered", filterPlain: "Plain",
+      embTag: "Embroidered", plainTag: "Plain",
       close: "Close", buy: "Buy", equip: "Equip", equipped: "Equipped", free: "Free",
       t1: "Galaxy Guard - Solo", t2: "Galaxy Guard - 2 Players", tNet: "Galaxy Guard - Online",
-      d1: "Destroy meteors for cash ($1 small, $5 large) and buy weapons!",
+      d1: "Destroy meteors for cash and buy weapons & 100 skins!",
       d2: "Team up or compete on one device and share cash!",
       dNet: "Create a room or join a friend using PeerJS.",
       c1t: "Controls (Blue Ship)", c1m: "Move: Arrows, A / D, or Mouse", c1f: "Fire: Space, Enter, or Up Arrow (Shift: Nova)",
@@ -333,8 +388,14 @@
   let playStyle = Storage.get("galaxy_play_style", "endless") === "levels" ? "levels" : "endless";
   let muted = Storage.get("galaxy_muted", "0") === "1";
   let money = Math.max(0, Number(Storage.get("galaxy_money", 0)) || 0);
-  let owned = Storage.getOwned(); if (!owned.includes("basic")) owned.push("basic");
+  let owned = Storage.getList("galaxy_owned_weapons", ["basic"]); if (!owned.includes("basic")) owned.push("basic");
   let equipped = Storage.get("galaxy_equipped_weapon", "basic"); if (!owned.includes(equipped)) equipped = "basic";
+  let ownedSkins = Storage.getList("galaxy_owned_skins", ["skin_1"]); if (!ownedSkins.includes("skin_1")) ownedSkins.push("skin_1");
+  let equippedSkin = Storage.get("galaxy_equipped_skin", "skin_1"); if (!ownedSkins.includes(equippedSkin)) equippedSkin = "skin_1";
+
+  let shopTab = "weapons";
+  let skinFilter = "all";
+
   let best1P = Math.max(0, Number(Storage.get("space_1p_best", 0)) || 0);
   let best2P = Math.max(0, Number(Storage.get("space_2p_best", 0)) || 0);
   let bestStage = Math.max(1, Number(Storage.get("galaxy_best_stage", 1)) || 1);
@@ -352,9 +413,7 @@
   const canvas = byId("game"), ctx = canvas.getContext("2d");
   const overlay = byId("overlay"), shopModal = byId("shopModal"), shopGrid = byId("shopGrid"), touchPad = byId("touchPad"), stageBanner = byId("stageBanner");
 
-  function calcStageTarget(st) {
-    return 120 + (st - 1) * 140;
-  }
+  function calcStageTarget(st) { return 120 + (st - 1) * 140; }
 
   function showStageBanner(text) {
     stageBanner.textContent = text;
@@ -398,12 +457,15 @@
   }
 
   const getWeapon = () => WEAPONS.find((w) => w.id === equipped) || WEAPONS[0];
+  const getSkin = (id) => SKINS.find((s) => s.id === id) || SKINS[0];
   const getBest = () => (mode === "1p" ? best1P : best2P);
 
   function saveEconomy() {
     Storage.set("galaxy_money", money);
     Storage.set("galaxy_owned_weapons", JSON.stringify(owned));
     Storage.set("galaxy_equipped_weapon", equipped);
+    Storage.set("galaxy_owned_skins", JSON.stringify(ownedSkins));
+    Storage.set("galaxy_equipped_skin", equippedSkin);
   }
 
   function saveBest(sc) {
@@ -459,23 +521,82 @@
     byId("shopMoneyLbl").textContent = t.money;
     byId("closeShopBtn").textContent = t.close;
     byId("shopMoney").textContent = money;
+
+    byId("tabWeaponsBtn").textContent = t.tabWeapons;
+    byId("tabSkinsBtn").textContent = t.tabSkins;
+    byId("tabWeaponsBtn").classList.toggle("active-tab", shopTab === "weapons");
+    byId("tabSkinsBtn").classList.toggle("active-tab", shopTab === "skins");
+
+    const filtersEl = byId("skinFilters");
+    filtersEl.classList.toggle("open", shopTab === "skins");
+    byId("filterAllBtn").textContent = t.filterAll;
+    byId("filterEmbBtn").textContent = t.filterEmb;
+    byId("filterPlainBtn").textContent = t.filterPlain;
+    byId("filterAllBtn").classList.toggle("active-tab", skinFilter === "all");
+    byId("filterEmbBtn").classList.toggle("active-tab", skinFilter === "embroidered");
+    byId("filterPlainBtn").classList.toggle("active-tab", skinFilter === "plain");
+
     shopGrid.innerHTML = "";
-    WEAPONS.forEach((w) => {
-      const isOwned = owned.includes(w.id), isEq = equipped === w.id;
+
+    if (shopTab === "weapons") {
+      WEAPONS.forEach((w) => {
+        const isOwned = owned.includes(w.id), isEq = equipped === w.id;
+        const card = document.createElement("div"); card.className = "w-card" + (isEq ? " equipped" : "");
+        const top = document.createElement("div");
+        const n = document.createElement("div"); n.className = "w-name"; n.textContent = lang === "ar" ? w.arName : w.enName;
+        const d = document.createElement("div"); d.className = "w-desc"; d.textContent = lang === "ar" ? w.arDesc : w.enDesc;
+        top.append(n, d);
+        const bottom = document.createElement("div");
+        const pr = document.createElement("div"); pr.className = "w-price"; pr.textContent = w.price === 0 ? t.free : `$${w.price}`;
+        const btn = document.createElement("button"); btn.type = "button";
+        if (isEq) { btn.className = "w-btn active"; btn.disabled = true; btn.textContent = t.equipped; }
+        else if (isOwned) { btn.className = "w-btn equip"; btn.textContent = t.equip; }
+        else { btn.className = "w-btn"; btn.disabled = money < w.price; btn.textContent = t.buy; }
+        btn.addEventListener("click", () => {
+          if (isOwned) { equipped = w.id; saveEconomy(); renderShop(); }
+          else if (money >= w.price) { money -= w.price; owned.push(w.id); equipped = w.id; saveEconomy(); updateHUD(); renderShop(); }
+        });
+        bottom.append(pr, btn); card.append(top, bottom); shopGrid.appendChild(card);
+      });
+      return;
+    }
+
+    const filteredSkins = SKINS.filter((s) => {
+      if (skinFilter === "embroidered") return s.embroidered;
+      if (skinFilter === "plain") return !s.embroidered;
+      return true;
+    });
+
+    filteredSkins.forEach((s) => {
+      const isOwned = ownedSkins.includes(s.id), isEq = equippedSkin === s.id;
       const card = document.createElement("div"); card.className = "w-card" + (isEq ? " equipped" : "");
       const top = document.createElement("div");
-      const n = document.createElement("div"); n.className = "w-name"; n.textContent = lang === "ar" ? w.arName : w.enName;
-      const d = document.createElement("div"); d.className = "w-desc"; d.textContent = lang === "ar" ? w.arDesc : w.enDesc;
-      top.append(n, d);
+      const sw = document.createElement("div");
+      sw.className = "skin-swatch" + (s.embroidered ? " embroidered" : "");
+      sw.style.background = `linear-gradient(135deg, ${s.color}, ${s.accent})`;
+      const tag = document.createElement("span");
+      tag.className = "tag-pill" + (s.embroidered ? " emb" : "");
+      tag.textContent = s.embroidered ? t.embTag : t.plainTag;
+      const n = document.createElement("div"); n.className = "w-name"; n.textContent = lang === "ar" ? s.arName : s.enName;
+      const d = document.createElement("div"); d.className = "w-desc"; d.textContent = lang === "ar" ? s.arDesc : s.enDesc;
+      top.append(sw, tag, n, d);
+
       const bottom = document.createElement("div");
-      const pr = document.createElement("div"); pr.className = "w-price"; pr.textContent = w.price === 0 ? t.free : `$${w.price}`;
+      const pr = document.createElement("div"); pr.className = "w-price"; pr.textContent = s.price === 0 ? t.free : `$${s.price}`;
       const btn = document.createElement("button"); btn.type = "button";
       if (isEq) { btn.className = "w-btn active"; btn.disabled = true; btn.textContent = t.equipped; }
       else if (isOwned) { btn.className = "w-btn equip"; btn.textContent = t.equip; }
-      else { btn.className = "w-btn"; btn.disabled = money < w.price; btn.textContent = t.buy; }
+      else { btn.className = "w-btn"; btn.disabled = money < s.price; btn.textContent = t.buy; }
       btn.addEventListener("click", () => {
-        if (isOwned) { equipped = w.id; saveEconomy(); renderShop(); }
-        else if (money >= w.price) { money -= w.price; owned.push(w.id); equipped = w.id; saveEconomy(); updateHUD(); renderShop(); }
+        if (isOwned) {
+          equippedSkin = s.id;
+          if (players[0]) { players[0].color = s.color; players[0].skinId = s.id; }
+          saveEconomy(); renderShop();
+        } else if (money >= s.price) {
+          money -= s.price; ownedSkins.push(s.id); equippedSkin = s.id;
+          if (players[0]) { players[0].color = s.color; players[0].skinId = s.id; }
+          saveEconomy(); updateHUD(); renderShop();
+        }
       });
       bottom.append(pr, btn); card.append(top, bottom); shopGrid.appendChild(card);
     });
@@ -575,6 +696,11 @@
   byId("shopBtn").addEventListener("click", () => toggleShop(!shopOpen));
   byId("menuShopBtn").addEventListener("click", () => toggleShop(true));
   byId("closeShopBtn").addEventListener("click", () => toggleShop(false));
+  byId("tabWeaponsBtn").addEventListener("click", () => { shopTab = "weapons"; renderShop(); });
+  byId("tabSkinsBtn").addEventListener("click", () => { shopTab = "skins"; renderShop(); });
+  byId("filterAllBtn").addEventListener("click", () => { skinFilter = "all"; renderShop(); });
+  byId("filterEmbBtn").addEventListener("click", () => { skinFilter = "embroidered"; renderShop(); });
+  byId("filterPlainBtn").addEventListener("click", () => { skinFilter = "plain"; renderShop(); });
   shopModal.addEventListener("click", (e) => { if (e.target === shopModal) toggleShop(false); });
   byId("startBtn").addEventListener("click", () => {
     if (mode === "net" && connected && !isHost && conn) { conn.send({ type: "restart" }); return; }
@@ -606,17 +732,18 @@
   function startGame() {
     toggleShop(false);
     stage = 1; stageScore = 0; stageTarget = calcStageTarget(1);
+    const p1Skin = getSkin(equippedSkin);
     if (mode === "2p") {
       players = [
-        { id: 1, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: "#38bdf8", alive: true, lastShot: 0, lastNova: 0, invuln: 0 },
-        { id: 2, x: canvas.width * 0.35, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: "#34d399", alive: true, lastShot: 0, lastNova: 0, invuln: 0 }
+        { id: 1, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: p1Skin.color, skinId: p1Skin.id, alive: true, lastShot: 0, lastNova: 0, invuln: 0 },
+        { id: 2, x: canvas.width * 0.35, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: "#34d399", skinId: "skin_1", alive: true, lastShot: 0, lastNova: 0, invuln: 0 }
       ];
     } else {
       players = [
-        { id: 1, x: canvas.width * 0.5, y: canvas.height - 88, r: 22, hp: 120, score: 0, speed: 520, color: "#38bdf8", alive: true, lastShot: 0, lastNova: 0, invuln: 0 }
+        { id: 1, x: canvas.width * 0.5, y: canvas.height - 88, r: 22, hp: 120, score: 0, speed: 520, color: p1Skin.color, skinId: p1Skin.id, alive: true, lastShot: 0, lastNova: 0, invuln: 0 }
       ];
       if (mode === "net" && isHost && connected) {
-        players.push({ id: 2, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: "#f472b6", alive: true, lastShot: 0, lastNova: 0, invuln: 0 });
+        players.push({ id: 2, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: "#f472b6", skinId: "skin_1", alive: true, lastShot: 0, lastNova: 0, invuln: 0 });
       }
     }
     bullets = []; enemies = []; particles = []; popups = []; spawnAcc = 0;
@@ -673,14 +800,34 @@
 
   function spawnEnemy() {
     const totalScore = players.reduce((s, p) => s + p.score, 0);
-    const largeChance = playStyle === "levels" ? Math.min(0.65, 0.28 + stage * 0.06) : 0.34;
-    const isLarge = Math.random() < largeChance, r = isLarge ? 30 + Math.random() * 11 : 17 + Math.random() * 8;
     const speedBoost = playStyle === "levels" ? (stage - 1) * 24 : Math.min(totalScore * 0.35, 190);
+    const roll = Math.random();
+
+    let kind = "small", r = 17 + Math.random() * 8, hp = 1, reward = 1, pts = 10, vy = 120 + Math.random() * 75 + speedBoost;
+    if (roll < 0.14) {
+      kind = "armored"; r = 34 + Math.random() * 8; hp = 6 + Math.floor(stage / 2); reward = 8; pts = 35; vy = 85 + Math.random() * 35 + speedBoost * 0.7;
+    } else if (roll < 0.30) {
+      kind = "splitter"; r = 27 + Math.random() * 6; hp = 2; reward = 3; pts = 20; vy = 110 + Math.random() * 55 + speedBoost * 0.85;
+    } else if (roll < 0.46) {
+      kind = "zigzag"; r = 20 + Math.random() * 6; hp = 2; reward = 3; pts = 15; vy = 135 + Math.random() * 65 + speedBoost * 0.9;
+    } else if (roll < 0.70) {
+      kind = "large"; r = 30 + Math.random() * 11; hp = 3 + (playStyle === "levels" ? Math.floor((stage - 1) / 3) : 0); reward = 5; pts = 25; vy = 105 + Math.random() * 60 + speedBoost * 0.85;
+    }
+
     enemies.push({
-      id: Math.random(), x: r + Math.random() * Math.max(40, canvas.width - r * 2), y: -r, r,
-      isLarge, reward: isLarge ? 5 : 1, vy: 115 + Math.random() * 75 + speedBoost,
-      hp: isLarge ? (playStyle === "levels" ? 3 + Math.floor((stage - 1) / 3) : 3) : 1,
-      rot: 0, vrot: (Math.random() - 0.5) * 3.5
+      id: Math.random(), kind, baseX: null, phase: Math.random() * Math.PI * 2,
+      x: r + Math.random() * Math.max(40, canvas.width - r * 2), y: -r, r,
+      reward, pts, vy, hp, rot: 0, vrot: (Math.random() - 0.5) * 3.5
+    });
+  }
+
+  function spawnMiniShards(e) {
+    [-1, 1].forEach((dir) => {
+      enemies.push({
+        id: Math.random(), kind: "mini", baseX: null, phase: 0,
+        x: Math.max(16, Math.min(canvas.width - 16, e.x + dir * 18)), y: e.y, r: 12,
+        reward: 1, pts: 5, vy: e.vy * 1.25 + 45, hp: 1, rot: 0, vrot: dir * 6
+      });
     });
   }
 
@@ -696,14 +843,9 @@
       conn.send({
         type: "snapshot",
         data: {
-          state,
-          playStyle,
-          stage,
-          stageScore,
-          stageTarget,
-          best: best2P,
-          players: players.map(p => ({ id: p.id, x: p.x / canvas.width, y: p.y / canvas.height, r: p.r, hp: p.hp, score: p.score, color: p.color, alive: p.alive })),
-          enemies: enemies.map(e => ({ x: e.x / canvas.width, y: e.y / canvas.height, r: e.r, isLarge: e.isLarge, rot: e.rot })),
+          state, playStyle, stage, stageScore, stageTarget, best: best2P,
+          players: players.map(p => ({ id: p.id, x: p.x / canvas.width, y: p.y / canvas.height, r: p.r, hp: p.hp, score: p.score, color: p.color, skinId: p.skinId, alive: p.alive })),
+          enemies: enemies.map(e => ({ x: e.x / canvas.width, y: e.y / canvas.height, r: e.r, kind: e.kind, rot: e.rot })),
           bullets: bullets.map(b => ({ x: b.x / canvas.width, y: b.y / canvas.height, color: b.color, pierce: b.pierce }))
         }
       });
@@ -772,29 +914,34 @@
     }
 
     for (let i = enemies.length - 1; i >= 0; i--) {
-      const e = enemies[i]; e.y += e.vy * dt; e.rot += e.vrot * dt;
+      const e = enemies[i];
+      if (e.baseX === null) e.baseX = e.x;
+      e.phase += 4.2 * dt;
+      if (e.kind === "zigzag") e.x = Math.max(e.r, Math.min(canvas.width - e.r, e.baseX + Math.sin(e.phase) * 75));
+      e.y += e.vy * dt;
+      e.rot += e.vrot * dt;
+
       for (let j = bullets.length - 1; j >= 0; j--) {
         const b = bullets[j]; if (b.hitIds.has(e.id)) continue;
         if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + 7) {
           b.hitIds.add(e.id); e.hp -= b.dmg; addExplosion(b.x, b.y, b.color, 6);
           if (!b.pierce) bullets.splice(j, 1);
           if (e.hp <= 0) {
-            addExplosion(e.x, e.y, e.isLarge ? "#facc15" : "#fb923c", 16);
-            playSound(e.isLarge ? 115 : 165, "square", 0.2, 0.06);
+            const fx = e.kind === "armored" ? "#38bdf8" : e.kind === "splitter" ? "#e879f9" : e.kind === "zigzag" ? "#34d399" : e.kind === "large" ? "#facc15" : "#fb923c";
+            addExplosion(e.x, e.y, fx, 16);
+            playSound(e.kind === "armored" ? 85 : e.kind === "large" ? 115 : 165, "square", 0.2, 0.06);
+            if (e.kind === "splitter") spawnMiniShards(e);
             money += e.reward; saveEconomy();
             popups.push({ x: e.x, y: e.y, text: `+$${e.reward}`, life: 1 });
             enemies.splice(i, 1);
-            const pts = e.isLarge ? 25 : 10;
             const sh = players.find((pl) => pl.id === b.owner);
-            if (sh) { sh.score += pts; saveBest(sh.score); }
+            if (sh) { sh.score += e.pts; saveBest(sh.score); }
             if (playStyle === "levels") {
-              stageScore += pts;
+              stageScore += e.pts;
               if (stageScore >= stageTarget) {
                 const bonus = stage * 15;
                 money += bonus; saveEconomy();
-                stage += 1;
-                stageScore = 0;
-                stageTarget = calcStageTarget(stage);
+                stage += 1; stageScore = 0; stageTarget = calcStageTarget(stage);
                 if (stage > bestStage) { bestStage = stage; Storage.set("galaxy_best_stage", bestStage); }
                 showStageBanner(I18N[lang].stageCleared(stage, bonus));
                 playSound(780, "triangle", 0.35, 0.08);
@@ -808,7 +955,7 @@
       if (!enemies[i]) continue;
       for (const p of players) {
         if (p.alive && now > p.invuln && Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) {
-          enemies.splice(i, 1); p.hp -= 15; p.invuln = now + 950;
+          enemies.splice(i, 1); p.hp -= e.kind === "armored" ? 25 : 15; p.invuln = now + 950;
           addExplosion(p.x, p.y, "#f87171", 16); playSound(95, "sawtooth", 0.32, 0.07);
           if (p.hp <= 0) { p.hp = 0; p.alive = false; addExplosion(p.x, p.y, p.color, 22); }
           updateHUD(); break;
@@ -830,6 +977,8 @@
 
   function drawShip(p) {
     if (!p.alive) return;
+    const sk = getSkin(p.skinId);
+    const baseColor = p.skinId ? sk.color : p.color;
     const blink = performance.now() < p.invuln && Math.floor(performance.now() / 90) % 2 === 0;
     ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = blink ? 0.4 : 1;
 
@@ -837,14 +986,20 @@
     ctx.beginPath(); ctx.moveTo(-7, 16); ctx.lineTo(0, 26 + Math.random() * 8); ctx.lineTo(7, 16); ctx.closePath(); ctx.fill();
 
     const grad = ctx.createLinearGradient(0, -26, 0, 20);
-    grad.addColorStop(0, "#ffffff");
-    grad.addColorStop(0.35, p.color);
-    grad.addColorStop(1, "#0f172a");
+    grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.35, baseColor); grad.addColorStop(1, "#0f172a");
 
-    ctx.shadowColor = p.color; ctx.shadowBlur = 14;
+    ctx.shadowColor = baseColor; ctx.shadowBlur = 14;
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(22, 20); ctx.lineTo(0, 12); ctx.lineTo(-22, 20); ctx.closePath(); ctx.fill();
     ctx.shadowBlur = 0;
+
+    if (sk.embroidered) {
+      ctx.strokeStyle = sk.accent;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(14, 13); ctx.lineTo(0, 7); ctx.lineTo(-14, 13); ctx.closePath(); ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
     if (mode === "2p" || mode === "net") {
       ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.font = "bold 12px Tahoma"; ctx.textAlign = "center";
@@ -853,14 +1008,35 @@
     ctx.restore();
   }
 
+  function drawMeteor(e) {
+    ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.rot);
+    if (e.kind === "armored") {
+      ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.5;
+    } else if (e.kind === "splitter") {
+      ctx.fillStyle = "#3b0764"; ctx.strokeStyle = "#e879f9"; ctx.lineWidth = 3;
+    } else if (e.kind === "zigzag") {
+      ctx.fillStyle = "#064e3b"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.5;
+    } else if (e.kind === "large") {
+      ctx.fillStyle = "#334155"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3;
+    } else {
+      ctx.fillStyle = "#475569"; ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2;
+    }
+    const sides = e.kind === "armored" ? 8 : e.kind === "mini" ? 5 : 7;
+    ctx.beginPath();
+    for (let a = 0; a < sides; a++) {
+      const ang = (a / sides) * Math.PI * 2, rad = e.r * (a % 2 === 0 ? 1 : 0.78);
+      if (a === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     const bg = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.25, 20, canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.75);
-    bg.addColorStop(0, "#102242");
-    bg.addColorStop(1, "#020617");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    bg.addColorStop(0, "#102242"); bg.addColorStop(1, "#020617");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     stars.forEach((st) => {
       ctx.fillStyle = `rgba(226, 242, 255, ${st.a})`;
@@ -875,19 +1051,7 @@
     });
     ctx.shadowBlur = 0;
 
-    enemies.forEach((e) => {
-      ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.rot);
-      ctx.fillStyle = e.isLarge ? "#334155" : "#475569";
-      ctx.strokeStyle = e.isLarge ? "#facc15" : "#f97316";
-      ctx.lineWidth = e.isLarge ? 3 : 2;
-      ctx.beginPath();
-      for (let a = 0; a < 7; a++) {
-        const ang = (a / 7) * Math.PI * 2, rad = e.r * (a % 2 === 0 ? 1 : 0.8);
-        if (a === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-        else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-      }
-      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-    });
+    enemies.forEach(drawMeteor);
 
     particles.forEach((pt) => {
       ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.color;
@@ -932,7 +1096,7 @@
       byId("netStatus").textContent = host ? "انضم لاعب إلى الغرفة! جاهز للبدء." : "تم الاتصال بالمضيف.";
       if (host) {
         if (state === "play" && !players[1]) {
-          players.push({ id: 2, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: "#f472b6", alive: true, lastShot: 0, lastNova: 0, invuln: 0 });
+          players.push({ id: 2, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: "#f472b6", skinId: "skin_1", alive: true, lastShot: 0, lastNova: 0, invuln: 0 });
         }
         broadcastNet();
       } else {
@@ -949,11 +1113,8 @@
             fire: Boolean(msg.data?.fire),
             nova: Boolean(msg.data?.nova)
           };
-        } else if (msg.type === "restart") {
-          startGame();
-        } else if (msg.type === "hello") {
-          broadcastNet();
-        }
+        } else if (msg.type === "restart") startGame();
+        else if (msg.type === "hello") broadcastNet();
       } else if (msg.type === "snapshot") {
         const d = msg.data || {};
         state = d.state || "menu";
@@ -963,7 +1124,7 @@
         if (typeof d.stageTarget === "number") stageTarget = d.stageTarget;
         overlay.classList.toggle("hidden", state === "play");
         players = (d.players || []).map(p => ({ ...p, x: (Number(p.x) || 0.5) * canvas.width, y: (Number(p.y) || 0.85) * canvas.height, speed: 490, lastShot: 0, lastNova: 0, invuln: 0 }));
-        enemies = (d.enemies || []).map(e => ({ ...e, x: (Number(e.x) || 0.5) * canvas.width, y: (Number(e.y) || 0) * canvas.height, hp: 1, vy: 0, vrot: 0, reward: 1, id: Math.random() }));
+        enemies = (d.enemies || []).map(e => ({ ...e, kind: e.kind || "small", baseX: null, phase: 0, x: (Number(e.x) || 0.5) * canvas.width, y: (Number(e.y) || 0) * canvas.height, hp: 1, vy: 0, vrot: 0, reward: 1, pts: 10, id: Math.random() }));
         bullets = (d.bullets || []).map(b => ({ ...b, x: (Number(b.x) || 0.5) * canvas.width, y: (Number(b.y) || 0.5) * canvas.height, vx: 0, vy: 0, dmg: 1, hitIds: new Set(), owner: 1 }));
         if (typeof d.best === "number") saveBest(d.best);
         updateHUD();

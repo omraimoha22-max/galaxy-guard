@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>حارس المجرة | Galaxy Guard</title>
+<title>حارس المجرة | Galaxy Guard - لعبة فضائية مجانية</title>
+<meta name="description" content="العب حارس المجرة Galaxy Guard مجانًا عبر المتصفح. استمتع بالمعارك الفضائية، وطور أسلحتك، واكتشف المراحل المختلفة وأوضاع اللعب المتعددة.">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
@@ -74,8 +75,12 @@
     padding: 24px 20px; box-shadow: 0 24px 65px rgba(0, 0, 0, 0.72);
   }
   h1 {
-    margin: 0 0 8px; font-size: clamp(28px, 5vw, 40px); color: var(--p1);
+    margin: 0 0 6px; font-size: clamp(26px, 4.5vw, 38px); color: var(--p1);
     text-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+  }
+  h2.mode-heading {
+    margin: 0 0 8px; font-size: clamp(18px, 3.2vw, 24px); color: var(--p2);
+    font-weight: 800;
   }
   .subtitle { margin: 0 0 16px; color: #cbd5e1; font-size: 14.5px; line-height: 1.65; }
   .mode-switch {
@@ -211,7 +216,8 @@
 
 <div id="overlay">
   <div class="menu-box">
-    <h1 id="title">حارس المجرة</h1>
+    <h1>حارس المجرة | Galaxy Guard</h1>
+    <h2 class="mode-heading" id="title">حارس المجرة - فردي</h2>
     <p class="subtitle" id="desc">حطّم النيازك لجمع المال (صغير $1، كبير $5، متعرّج $3، مدرّع $8) واشترِ 15 سلاحاً و100 سكن!</p>
 
     <div class="mode-switch">

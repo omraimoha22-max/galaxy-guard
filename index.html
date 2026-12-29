@@ -126,6 +126,12 @@
   .shop-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
   .skin-filters { display: none; gap: 6px; flex-wrap: wrap; align-items: center; margin-inline-start: auto; }
   .skin-filters.open { display: flex; }
+  .player-target-bar {
+    display: none; gap: 8px; flex-wrap: wrap; align-items: center;
+    background: rgba(2, 6, 23, 0.72); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 14px; margin-bottom: 14px;
+  }
+  .player-target-bar.open { display: flex; }
   .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
   .w-card {
     background: rgba(2, 6, 23, 0.85); border: 1px solid var(--border); border-radius: 16px;
@@ -139,11 +145,13 @@
   .skin-swatch.embroidered::after {
     content: ""; position: absolute; inset: 4px; border: 2px dashed rgba(255, 255, 255, 0.82); border-radius: 9px;
   }
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
   .tag-pill {
     display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-    margin-bottom: 6px; background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
   }
   .tag-pill.emb { background: rgba(250, 204, 21, 0.16); color: #fde047; border-color: rgba(250, 204, 21, 0.45); }
+  .tag-pill.p2-badge { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.45); }
   .w-name { font-size: 15.5px; font-weight: 800; margin-bottom: 4px; }
   .w-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.45; }
   .w-price { font-size: 14px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
@@ -273,6 +281,11 @@
         <button class="pill-btn" id="filterPlainBtn" type="button">غير مطرّز</button>
       </div>
     </div>
+    <div class="player-target-bar" id="playerTargetBar">
+      <span id="targetPlayerLbl" style="font-size:13.5px;font-weight:700;color:#cbd5e1;">تجهيز السكن لـ:</span>
+      <button class="pill-btn active-tab" id="targetP1Btn" type="button">اللاعب 1 (P1)</button>
+      <button class="pill-btn" id="targetP2Btn" type="button">اللاعب 2 (P2)</button>
+    </div>
     <div class="shop-grid" id="shopGrid"></div>
   </div>
 </div>
@@ -314,7 +327,7 @@
     const sat = 78 + (i % 3) * 9;
     const light = 50 + (i % 4) * 5;
     const embroidered = i % 2 === 1;
-    const price = i === 0 ? 0 : (15 + i * 12) + (embroidered ? 25 : 0);
+    const price = (i === 0 || i === 1) ? 0 : (15 + i * 12) + (embroidered ? 25 : 0);
     const accent = `hsl(${(hue + 180) % 360}, 95%, 72%)`;
     return {
       id: "skin_" + idx,
@@ -342,11 +355,13 @@
       shopHint: "النيزك الصغير = $1 | الكبير = $5 | المتعرّج = $3 | المدرّع = $8",
       tabWeapons: "الأسلحة (10)", tabSkins: "السكنات (100)",
       filterAll: "الكل", filterEmb: "مطرّز", filterPlain: "غير مطرّز",
+      targetLbl: "تجهيز السكن لـ:", targetP1: "اللاعب 1 (P1)", targetP2: "اللاعب 2 (P2)",
       embTag: "مطرّز", plainTag: "غير مطرّز",
-      close: "إغلاق", buy: "شراء", equip: "تجهيز", equipped: "مجهّز", free: "مجاني",
+      close: "إغلاق", buy: "شراء", equip: "تجهيز", equipped: "مجهّز",
+      equippedP1: "مجهّز (P1)", equippedP2: "مجهّز (P2)", free: "مجاني",
       t1: "حارس المجرة - فردي", t2: "حارس المجرة - لاعبان", tNet: "حارس المجرة - أونلاين",
       d1: "حطّم النيازك لجمع المال واشترِ أسلحة و100 سكن (مطرّز أو غير مطرّز)!",
-      d2: "تعاونا أو تنافسا على نفس الجهاز واجمعا المال للأسلحة والسكنات!",
+      d2: "تعاونا أو تنافسا على نفس الجهاز واختارا سكن لكل لاعب!",
       dNet: "أنشئ غرفة أو انضم برمز صديقك للعب عبر الإنترنت.",
       c1t: "التحكم (المركبة الزرقاء)", c1m: "الحركة: الأسهم أو A / D أو الفأرة", c1f: "الإطلاق: Space أو Enter أو السهم للأعلى (Shift: موجة)",
       p1t: "اللاعب 1 (الأزرق)", p1m: "الحركة: الأسهم يمين / يسار", p1f: "الإطلاق: Enter أو السهم للأعلى",
@@ -367,11 +382,13 @@
       shopHint: "Small = $1 | Large = $5 | Zigzag = $3 | Armored = $8",
       tabWeapons: "Weapons (10)", tabSkins: "Skins (100)",
       filterAll: "All", filterEmb: "Embroidered", filterPlain: "Plain",
+      targetLbl: "Equip skin for:", targetP1: "Player 1 (P1)", targetP2: "Player 2 (P2)",
       embTag: "Embroidered", plainTag: "Plain",
-      close: "Close", buy: "Buy", equip: "Equip", equipped: "Equipped", free: "Free",
+      close: "Close", buy: "Buy", equip: "Equip", equipped: "Equipped",
+      equippedP1: "Equipped (P1)", equippedP2: "Equipped (P2)", free: "Free",
       t1: "Galaxy Guard - Solo", t2: "Galaxy Guard - 2 Players", tNet: "Galaxy Guard - Online",
       d1: "Destroy meteors for cash and buy weapons & 100 skins!",
-      d2: "Team up or compete on one device and share cash!",
+      d2: "Team up or compete on one device and pick skins for both players!",
       dNet: "Create a room or join a friend using PeerJS.",
       c1t: "Controls (Blue Ship)", c1m: "Move: Arrows, A / D, or Mouse", c1f: "Fire: Space, Enter, or Up Arrow (Shift: Nova)",
       p1t: "Player 1 (Blue)", p1m: "Move: Left / Right Arrows", p1f: "Fire: Enter or Up Arrow",
@@ -390,11 +407,19 @@
   let money = Math.max(0, Number(Storage.get("galaxy_money", 0)) || 0);
   let owned = Storage.getList("galaxy_owned_weapons", ["basic"]); if (!owned.includes("basic")) owned.push("basic");
   let equipped = Storage.get("galaxy_equipped_weapon", "basic"); if (!owned.includes(equipped)) equipped = "basic";
-  let ownedSkins = Storage.getList("galaxy_owned_skins", ["skin_1"]); if (!ownedSkins.includes("skin_1")) ownedSkins.push("skin_1");
-  let equippedSkin = Storage.get("galaxy_equipped_skin", "skin_1"); if (!ownedSkins.includes(equippedSkin)) equippedSkin = "skin_1";
+
+  let ownedSkins = Storage.getList("galaxy_owned_skins", ["skin_1", "skin_2"]);
+  if (!ownedSkins.includes("skin_1")) ownedSkins.push("skin_1");
+  if (!ownedSkins.includes("skin_2")) ownedSkins.push("skin_2");
+
+  let equippedSkinP1 = Storage.get("galaxy_equipped_skin", "skin_1");
+  if (!ownedSkins.includes(equippedSkinP1)) equippedSkinP1 = "skin_1";
+  let equippedSkinP2 = Storage.get("galaxy_equipped_skin_p2", "skin_2");
+  if (!ownedSkins.includes(equippedSkinP2)) equippedSkinP2 = "skin_2";
 
   let shopTab = "weapons";
   let skinFilter = "all";
+  let skinTargetPlayer = 1;
 
   let best1P = Math.max(0, Number(Storage.get("space_1p_best", 0)) || 0);
   let best2P = Math.max(0, Number(Storage.get("space_2p_best", 0)) || 0);
@@ -403,7 +428,7 @@
   let stage = 1, stageScore = 0, stageTarget = 120, bannerTimer = null;
 
   let peer = null, conn = null, isHost = false, connected = false;
-  let guestInput = { dx: 0, fire: false, nova: false };
+  let guestInput = { dx: 0, fire: false, nova: false, skinId: equippedSkinP2 };
   let connectTimer = null;
 
   let state = "menu", shopOpen = false;
@@ -465,7 +490,22 @@
     Storage.set("galaxy_owned_weapons", JSON.stringify(owned));
     Storage.set("galaxy_equipped_weapon", equipped);
     Storage.set("galaxy_owned_skins", JSON.stringify(ownedSkins));
-    Storage.set("galaxy_equipped_skin", equippedSkin);
+    Storage.set("galaxy_equipped_skin", equippedSkinP1);
+    Storage.set("galaxy_equipped_skin_p2", equippedSkinP2);
+  }
+
+  function applySkinToPlayer(playerNum, skinId) {
+    const sk = getSkin(skinId);
+    if (playerNum === 1) {
+      equippedSkinP1 = sk.id;
+      if (players[0]) { players[0].color = sk.color; players[0].skinId = sk.id; }
+    } else {
+      equippedSkinP2 = sk.id;
+      if (players[1]) { players[1].color = sk.color; players[1].skinId = sk.id; }
+      if (mode === "net" && connected && !isHost && conn && conn.open) {
+        conn.send({ type: "skin", skinId: sk.id });
+      }
+    }
   }
 
   function saveBest(sc) {
@@ -536,6 +576,14 @@
     byId("filterEmbBtn").classList.toggle("active-tab", skinFilter === "embroidered");
     byId("filterPlainBtn").classList.toggle("active-tab", skinFilter === "plain");
 
+    const targetBar = byId("playerTargetBar");
+    targetBar.classList.toggle("open", shopTab === "skins");
+    byId("targetPlayerLbl").textContent = t.targetLbl;
+    byId("targetP1Btn").textContent = t.targetP1;
+    byId("targetP2Btn").textContent = t.targetP2;
+    byId("targetP1Btn").classList.toggle("active-tab", skinTargetPlayer === 1);
+    byId("targetP2Btn").classList.toggle("active-tab", skinTargetPlayer === 2);
+
     shopGrid.innerHTML = "";
 
     if (shopTab === "weapons") {
@@ -567,34 +615,64 @@
       return true;
     });
 
+    const targetEqId = skinTargetPlayer === 1 ? equippedSkinP1 : equippedSkinP2;
+
     filteredSkins.forEach((s) => {
-      const isOwned = ownedSkins.includes(s.id), isEq = equippedSkin === s.id;
-      const card = document.createElement("div"); card.className = "w-card" + (isEq ? " equipped" : "");
+      const isOwned = ownedSkins.includes(s.id);
+      const isEqTarget = targetEqId === s.id;
+      const isEqP1 = equippedSkinP1 === s.id;
+      const isEqP2 = equippedSkinP2 === s.id;
+
+      const card = document.createElement("div"); card.className = "w-card" + (isEqTarget ? " equipped" : "");
       const top = document.createElement("div");
       const sw = document.createElement("div");
       sw.className = "skin-swatch" + (s.embroidered ? " embroidered" : "");
       sw.style.background = `linear-gradient(135deg, ${s.color}, ${s.accent})`;
+
+      const tagRow = document.createElement("div");
+      tagRow.className = "tag-row";
       const tag = document.createElement("span");
       tag.className = "tag-pill" + (s.embroidered ? " emb" : "");
       tag.textContent = s.embroidered ? t.embTag : t.plainTag;
+      tagRow.appendChild(tag);
+
+      if (isEqP1) {
+        const b1 = document.createElement("span");
+        b1.className = "tag-pill";
+        b1.textContent = "P1";
+        tagRow.appendChild(b1);
+      }
+      if (isEqP2) {
+        const b2 = document.createElement("span");
+        b2.className = "tag-pill p2-badge";
+        b2.textContent = "P2";
+        tagRow.appendChild(b2);
+      }
+
       const n = document.createElement("div"); n.className = "w-name"; n.textContent = lang === "ar" ? s.arName : s.enName;
       const d = document.createElement("div"); d.className = "w-desc"; d.textContent = lang === "ar" ? s.arDesc : s.enDesc;
-      top.append(sw, tag, n, d);
+      top.append(sw, tagRow, n, d);
 
       const bottom = document.createElement("div");
       const pr = document.createElement("div"); pr.className = "w-price"; pr.textContent = s.price === 0 ? t.free : `$${s.price}`;
       const btn = document.createElement("button"); btn.type = "button";
-      if (isEq) { btn.className = "w-btn active"; btn.disabled = true; btn.textContent = t.equipped; }
-      else if (isOwned) { btn.className = "w-btn equip"; btn.textContent = t.equip; }
-      else { btn.className = "w-btn"; btn.disabled = money < s.price; btn.textContent = t.buy; }
+      if (isEqTarget) {
+        btn.className = "w-btn active"; btn.disabled = true;
+        btn.textContent = skinTargetPlayer === 1 ? t.equippedP1 : t.equippedP2;
+      } else if (isOwned) {
+        btn.className = "w-btn equip";
+        btn.textContent = `${t.equip} (${skinTargetPlayer === 1 ? "P1" : "P2"})`;
+      } else {
+        btn.className = "w-btn"; btn.disabled = money < s.price;
+        btn.textContent = t.buy;
+      }
       btn.addEventListener("click", () => {
         if (isOwned) {
-          equippedSkin = s.id;
-          if (players[0]) { players[0].color = s.color; players[0].skinId = s.id; }
+          applySkinToPlayer(skinTargetPlayer, s.id);
           saveEconomy(); renderShop();
         } else if (money >= s.price) {
-          money -= s.price; ownedSkins.push(s.id); equippedSkin = s.id;
-          if (players[0]) { players[0].color = s.color; players[0].skinId = s.id; }
+          money -= s.price; ownedSkins.push(s.id);
+          applySkinToPlayer(skinTargetPlayer, s.id);
           saveEconomy(); updateHUD(); renderShop();
         }
       });
@@ -701,6 +779,8 @@
   byId("filterAllBtn").addEventListener("click", () => { skinFilter = "all"; renderShop(); });
   byId("filterEmbBtn").addEventListener("click", () => { skinFilter = "embroidered"; renderShop(); });
   byId("filterPlainBtn").addEventListener("click", () => { skinFilter = "plain"; renderShop(); });
+  byId("targetP1Btn").addEventListener("click", () => { skinTargetPlayer = 1; renderShop(); });
+  byId("targetP2Btn").addEventListener("click", () => { skinTargetPlayer = 2; renderShop(); });
   shopModal.addEventListener("click", (e) => { if (e.target === shopModal) toggleShop(false); });
   byId("startBtn").addEventListener("click", () => {
     if (mode === "net" && connected && !isHost && conn) { conn.send({ type: "restart" }); return; }
@@ -732,18 +812,20 @@
   function startGame() {
     toggleShop(false);
     stage = 1; stageScore = 0; stageTarget = calcStageTarget(1);
-    const p1Skin = getSkin(equippedSkin);
+    const p1Skin = getSkin(equippedSkinP1);
+    const p2Skin = getSkin(equippedSkinP2);
     if (mode === "2p") {
       players = [
         { id: 1, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: p1Skin.color, skinId: p1Skin.id, alive: true, lastShot: 0, lastNova: 0, invuln: 0 },
-        { id: 2, x: canvas.width * 0.35, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: "#34d399", skinId: "skin_1", alive: true, lastShot: 0, lastNova: 0, invuln: 0 }
+        { id: 2, x: canvas.width * 0.35, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: p2Skin.color, skinId: p2Skin.id, alive: true, lastShot: 0, lastNova: 0, invuln: 0 }
       ];
     } else {
       players = [
         { id: 1, x: canvas.width * 0.5, y: canvas.height - 88, r: 22, hp: 120, score: 0, speed: 520, color: p1Skin.color, skinId: p1Skin.id, alive: true, lastShot: 0, lastNova: 0, invuln: 0 }
       ];
       if (mode === "net" && isHost && connected) {
-        players.push({ id: 2, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: "#f472b6", skinId: "skin_1", alive: true, lastShot: 0, lastNova: 0, invuln: 0 });
+        const netP2Skin = getSkin(guestInput.skinId || equippedSkinP2);
+        players.push({ id: 2, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: netP2Skin.color, skinId: netP2Skin.id, alive: true, lastShot: 0, lastNova: 0, invuln: 0 });
       }
     }
     bullets = []; enemies = []; particles = []; popups = []; spawnAcc = 0;
@@ -861,7 +943,7 @@
       const dx = (keys["ArrowRight"] || keys["KeyD"] ? 1 : 0) - (keys["ArrowLeft"] || keys["KeyA"] ? 1 : 0);
       const fire = Boolean(keys["Space"] || keys["Enter"] || keys["ArrowUp"] || keys["KeyW"]);
       const nova = Boolean(keys["ShiftLeft"] || keys["ShiftRight"]);
-      if (conn && conn.open) conn.send({ type: "input", data: { dx, fire, nova } });
+      if (conn && conn.open) conn.send({ type: "input", data: { dx, fire, nova, skinId: equippedSkinP2 } });
       return;
     }
 
@@ -1071,7 +1153,7 @@
     try { if (conn) conn.close(); } catch (_) {}
     try { if (peer) peer.destroy(); } catch (_) {}
     conn = null; peer = null; isHost = false; connected = false;
-    guestInput = { dx: 0, fire: false, nova: false };
+    guestInput = { dx: 0, fire: false, nova: false, skinId: equippedSkinP2 };
     byId("roomCode").textContent = "—";
     byId("copyCodeBtn").disabled = true;
     byId("leaveRoomBtn").disabled = true;
@@ -1096,11 +1178,12 @@
       byId("netStatus").textContent = host ? "انضم لاعب إلى الغرفة! جاهز للبدء." : "تم الاتصال بالمضيف.";
       if (host) {
         if (state === "play" && !players[1]) {
-          players.push({ id: 2, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: "#f472b6", skinId: "skin_1", alive: true, lastShot: 0, lastNova: 0, invuln: 0 });
+          const netP2Skin = getSkin(guestInput.skinId || equippedSkinP2);
+          players.push({ id: 2, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: netP2Skin.color, skinId: netP2Skin.id, alive: true, lastShot: 0, lastNova: 0, invuln: 0 });
         }
         broadcastNet();
       } else {
-        c.send({ type: "hello" });
+        c.send({ type: "hello", skinId: equippedSkinP2 });
       }
       applyUI();
     });
@@ -1108,13 +1191,38 @@
       if (!msg || !msg.type) return;
       if (isHost) {
         if (msg.type === "input") {
+          const incomingSkin = typeof msg.data?.skinId === "string" ? msg.data.skinId : guestInput.skinId;
           guestInput = {
             dx: Math.max(-1, Math.min(1, Number(msg.data?.dx) || 0)),
             fire: Boolean(msg.data?.fire),
-            nova: Boolean(msg.data?.nova)
+            nova: Boolean(msg.data?.nova),
+            skinId: incomingSkin
           };
+          if (incomingSkin && players[1] && players[1].skinId !== incomingSkin) {
+            const sk = getSkin(incomingSkin);
+            players[1].skinId = sk.id;
+            players[1].color = sk.color;
+          }
+        } else if (msg.type === "skin" && typeof msg.skinId === "string") {
+          guestInput.skinId = msg.skinId;
+          if (players[1]) {
+            const sk = getSkin(msg.skinId);
+            players[1].skinId = sk.id;
+            players[1].color = sk.color;
+          }
+          broadcastNet();
         } else if (msg.type === "restart") startGame();
-        else if (msg.type === "hello") broadcastNet();
+        else if (msg.type === "hello") {
+          if (typeof msg.skinId === "string") {
+            guestInput.skinId = msg.skinId;
+            if (players[1]) {
+              const sk = getSkin(msg.skinId);
+              players[1].skinId = sk.id;
+              players[1].color = sk.color;
+            }
+          }
+          broadcastNet();
+        }
       } else if (msg.type === "snapshot") {
         const d = msg.data || {};
         state = d.state || "menu";
@@ -1132,7 +1240,7 @@
     });
     c.on("close", () => {
       if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
-      connected = false; conn = null; guestInput = { dx: 0, fire: false, nova: false };
+      connected = false; conn = null; guestInput = { dx: 0, fire: false, nova: false, skinId: equippedSkinP2 };
       if (isHost) players = players.slice(0, 1);
       byId("netStatus").textContent = "انقطع الاتصال."; applyUI();
     });

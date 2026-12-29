@@ -212,7 +212,7 @@
 <div id="overlay">
   <div class="menu-box">
     <h1 id="title">حارس المجرة</h1>
-    <p class="subtitle" id="desc">حطّم النيازك لجمع المال (صغير $1، كبير $5، متعرّج $3، مدرّع $8) واشترِ أسلحة و100 سكن!</p>
+    <p class="subtitle" id="desc">حطّم النيازك لجمع المال (صغير $1، كبير $5، متعرّج $3، مدرّع $8) واشترِ 15 سلاحاً و100 سكن!</p>
 
     <div class="mode-switch">
       <button class="mode-btn active" id="mode1Btn" type="button">فردي (1P)</button>
@@ -273,7 +273,7 @@
       </div>
     </div>
     <div class="shop-tabs">
-      <button class="pill-btn active-tab" id="tabWeaponsBtn" type="button">الأسلحة (10)</button>
+      <button class="pill-btn active-tab" id="tabWeaponsBtn" type="button">الأسلحة (15)</button>
       <button class="pill-btn" id="tabSkinsBtn" type="button">السكنات (100)</button>
       <div class="skin-filters" id="skinFilters">
         <button class="pill-btn active-tab" id="filterAllBtn" type="button">الكل</button>
@@ -295,6 +295,17 @@
   "use strict";
   const byId = (id) => document.getElementById(id);
 
+  function isMobileDevice() {
+    try {
+      const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      const touch = (navigator.maxTouchPoints || 0) > 0;
+      const narrow = Math.min(window.innerWidth, window.innerHeight) <= 820;
+      return Boolean(coarse || (touch && narrow));
+    } catch (_) {
+      return false;
+    }
+  }
+
   const Storage = {
     get(k, f) { try { const v = window.localStorage.getItem(k); return v === null ? f : v; } catch (_) { return f; } },
     set(k, v) { try { window.localStorage.setItem(k, String(v)); } catch (_) {} },
@@ -309,16 +320,21 @@
   };
 
   const WEAPONS = [
-    { id: "basic",   price: 0,   cooldown: 175, color: null,      arName: "طلقة عادية",    enName: "Basic Shot",     arDesc: "شعاع واحد سريع ومتوازن.",             enDesc: "Balanced single plasma shot." },
-    { id: "triple",  price: 50,  cooldown: 205, color: "#38bdf8", arName: "طلقة ثلاثية",   enName: "Triple Shot",    arDesc: "3 طلقات مروحية لتغطية أوسع.",         enDesc: "3-way spread shot." },
-    { id: "twin",    price: 75,  cooldown: 155, color: "#22d3ee", arName: "مدفع مزدوج",    enName: "Twin Cannon",    arDesc: "طلقتان متوازيتان سريعتان.",           enDesc: "Fast parallel twin shots." },
-    { id: "fire",    price: 100, cooldown: 195, color: "#fb923c", arName: "طلقة نارية",    enName: "Fire Shot",      arDesc: "قذائف نارية مزدوجة بضرر 2.",          enDesc: "Twin burning shells (dmg 2)." },
-    { id: "scatter", price: 140, cooldown: 215, color: "#a3e635", arName: "شظايا مجرية",   enName: "Scatter Blast",  arDesc: "4 طلقات بانتشار واسع.",               enDesc: "4-way wide spread." },
-    { id: "pierce",  price: 180, cooldown: 225, color: "#c084fc", arName: "ليزر خارق",     enName: "Piercing Laser", arDesc: "يخترق النيازك في خط مستقيم.",         enDesc: "Pierces multiple meteors." },
-    { id: "rail",    price: 220, cooldown: 245, color: "#e879f9", arName: "قذيفة بلازما",   enName: "Plasma Rail",    arDesc: "شعاع ثقيل خارق بضرر 3.",              enDesc: "Heavy piercing beam (dmg 3)." },
-    { id: "storm",   price: 260, cooldown: 165, color: "#facc15", arName: "عاصفة بلازما",   enName: "Plasma Storm",   arDesc: "5 طلقات متسارعة بقوة عالية.",        enDesc: "5-way rapid storm." },
-    { id: "solar",   price: 340, cooldown: 190, color: "#ff7b00", arName: "مدفع شمس",      enName: "Solar Cannon",   arDesc: "إطلاق ثلاثي متفجر بضرر 2.5.",        enDesc: "Triple solar burst (dmg 2.5)." },
-    { id: "galaxy",  price: 450, cooldown: 150, color: "#f472b6", arName: "فوضى المجرة",    enName: "Galaxy Chaos",   arDesc: "7 طلقات متسارعة بضرر 2.",            enDesc: "7-way rapid barrage (dmg 2)." }
+    { id: "basic",       price: 0,    cooldown: 175, color: null,      arName: "طلقة عادية",      enName: "Basic Shot",       arDesc: "شعاع واحد سريع ومتوازن.",             enDesc: "Balanced single plasma shot." },
+    { id: "triple",      price: 50,   cooldown: 205, color: "#38bdf8", arName: "طلقة ثلاثية",     enName: "Triple Shot",      arDesc: "3 طلقات مروحية لتغطية أوسع.",         enDesc: "3-way spread shot." },
+    { id: "twin",        price: 75,   cooldown: 155, color: "#22d3ee", arName: "مدفع مزدوج",      enName: "Twin Cannon",      arDesc: "طلقتان متوازيتان سريعتان.",           enDesc: "Fast parallel twin shots." },
+    { id: "fire",        price: 100,  cooldown: 195, color: "#fb923c", arName: "طلقة نارية",      enName: "Fire Shot",        arDesc: "قذائف نارية مزدوجة بضرر 2.",          enDesc: "Twin burning shells (dmg 2)." },
+    { id: "scatter",     price: 140,  cooldown: 215, color: "#a3e635", arName: "شظايا مجرية",     enName: "Scatter Blast",    arDesc: "4 طلقات بانتشار واسع.",               enDesc: "4-way wide spread." },
+    { id: "pierce",      price: 180,  cooldown: 225, color: "#c084fc", arName: "ليزر خارق",       enName: "Piercing Laser",   arDesc: "يخترق النيازك في خط مستقيم.",         enDesc: "Pierces multiple meteors." },
+    { id: "rail",        price: 220,  cooldown: 245, color: "#e879f9", arName: "قذيفة بلازما",     enName: "Plasma Rail",      arDesc: "شعاع ثقيل خارق بضرر 3.",              enDesc: "Heavy piercing beam (dmg 3)." },
+    { id: "storm",       price: 260,  cooldown: 165, color: "#facc15", arName: "عاصفة بلازما",     enName: "Plasma Storm",     arDesc: "5 طلقات متسارعة بقوة عالية.",        enDesc: "5-way rapid storm." },
+    { id: "solar",       price: 340,  cooldown: 190, color: "#ff7b00", arName: "مدفع شمس",        enName: "Solar Cannon",     arDesc: "إطلاق ثلاثي متفجر بضرر 2.5.",        enDesc: "Triple solar burst (dmg 2.5)." },
+    { id: "galaxy",      price: 2523, cooldown: 150, color: "#f472b6", arName: "فوضى المجرة",      enName: "Galaxy Chaos",     arDesc: "7 طلقات متسارعة بضرر 2.",            enDesc: "7-way rapid barrage (dmg 2)." },
+    { id: "rift",        price: 3200, cooldown: 145, color: "#818cf8", arName: "صدع الثقب الأسود", enName: "Void Rift",        arDesc: "5 أشعة خارقة تخترق النيازك بضرر 3.5.", enDesc: "5 piercing void beams (dmg 3.5)." },
+    { id: "starshatter", price: 4100, cooldown: 135, color: "#2dd4bf", arName: "مدمر النجوم",      enName: "Starshatter",      arDesc: "9 طلقات مروحية كثيفة بضرر 3.",        enDesc: "9-way heavy star fan (dmg 3)." },
+    { id: "quantum",     price: 5200, cooldown: 130, color: "#38bdf8", arName: "شعاع الفناء الكمّي", enName: "Quantum Eraser",   arDesc: "3 حزم ليزر خارقة فائقة السرعة بضرر 5.", enDesc: "Triple hyper piercing beams (dmg 5)." },
+    { id: "supernova",   price: 6500, cooldown: 125, color: "#fb7185", arName: "انفجار السوبرنوفا", enName: "Supernova Burst",  arDesc: "11 قذيفة كونية واسعة بضرر 4.",        enDesc: "11-way cosmic barrage (dmg 4)." },
+    { id: "eternity",    price: 8500, cooldown: 115, color: "#fde047", arName: "عرش الأبدية",      enName: "Eternity Throne",  arDesc: "13 شعاعاً خارقاً مدمّراً بضرر 6.",     enDesc: "13 piercing god-rays (dmg 6)." }
   ];
 
   const SKINS = Array.from({ length: 100 }, (_, i) => {
@@ -353,14 +369,14 @@
       best: "أعلى نتيجة", money: "الرصيد", shopBtn: "المتجر (B)", download: "تحميل اللعبة",
       menuShop: "متجر الأسلحة والسكنات", shopTitle: "متجر الأسلحة والسكنات",
       shopHint: "النيزك الصغير = $1 | الكبير = $5 | المتعرّج = $3 | المدرّع = $8",
-      tabWeapons: "الأسلحة (10)", tabSkins: "السكنات (100)",
+      tabWeapons: "الأسلحة (15)", tabSkins: "السكنات (100)",
       filterAll: "الكل", filterEmb: "مطرّز", filterPlain: "غير مطرّز",
       targetLbl: "تجهيز السكن لـ:", targetP1: "اللاعب 1 (P1)", targetP2: "اللاعب 2 (P2)",
       embTag: "مطرّز", plainTag: "غير مطرّز",
       close: "إغلاق", buy: "شراء", equip: "تجهيز", equipped: "مجهّز",
       equippedP1: "مجهّز (P1)", equippedP2: "مجهّز (P2)", free: "مجاني",
       t1: "حارس المجرة - فردي", t2: "حارس المجرة - لاعبان", tNet: "حارس المجرة - أونلاين",
-      d1: "حطّم النيازك لجمع المال واشترِ أسلحة و100 سكن (مطرّز أو غير مطرّز)!",
+      d1: "حطّم النيازك لجمع المال واشترِ 15 سلاحاً و100 سكن (مطرّز أو غير مطرّز)!",
       d2: "تعاونا أو تنافسا على نفس الجهاز واختارا سكن لكل لاعب!",
       dNet: "في الغرفة الخاصة يحصل كل لاعب على رصيده من النيازك التي يحطّمها فقط.",
       c1t: "التحكم (المركبة الزرقاء)", c1m: "الحركة: الأسهم أو A / D أو الفأرة", c1f: "الإطلاق: Space أو Enter أو السهم للأعلى (Shift: موجة)",
@@ -380,14 +396,14 @@
       best: "Best", money: "Cash", shopBtn: "Shop (B)", download: "Download Game",
       menuShop: "Weapons & Skins Shop", shopTitle: "Weapons & Skins Shop",
       shopHint: "Small = $1 | Large = $5 | Zigzag = $3 | Armored = $8",
-      tabWeapons: "Weapons (10)", tabSkins: "Skins (100)",
+      tabWeapons: "Weapons (15)", tabSkins: "Skins (100)",
       filterAll: "All", filterEmb: "Embroidered", filterPlain: "Plain",
       targetLbl: "Equip skin for:", targetP1: "Player 1 (P1)", targetP2: "Player 2 (P2)",
       embTag: "Embroidered", plainTag: "Plain",
       close: "Close", buy: "Buy", equip: "Equip", equipped: "Equipped",
       equippedP1: "Equipped (P1)", equippedP2: "Equipped (P2)", free: "Free",
       t1: "Galaxy Guard - Solo", t2: "Galaxy Guard - 2 Players", tNet: "Galaxy Guard - Online",
-      d1: "Destroy meteors for cash and buy weapons & 100 skins!",
+      d1: "Destroy meteors for cash and buy 15 weapons & 100 skins!",
       d2: "Team up or compete on one device and pick skins for both players!",
       dNet: "In private rooms, each player earns cash only from meteors they destroy.",
       c1t: "Controls (Blue Ship)", c1m: "Move: Arrows, A / D, or Mouse", c1f: "Fire: Space, Enter, or Up Arrow (Shift: Nova)",
@@ -418,7 +434,6 @@
   let equippedSkinP2 = Storage.get("galaxy_equipped_skin_p2", "skin_2");
   if (!ownedSkins.includes(equippedSkinP2)) equippedSkinP2 = "skin_2";
 
-  // Room-scoped state for Guest (and mirrored for Host)
   let netRoomCash = 0;
   let netRoomOwnedWeapons = ["basic"];
   let netRoomEquippedWeapon = "basic";
@@ -437,7 +452,7 @@
   let stage = 1, stageScore = 0, stageTarget = 120, bannerTimer = null;
 
   let peer = null, conn = null, isHost = false, connected = false;
-  let guestInput = { dx: 0, fire: false, nova: false, skinId: equippedSkinP2, weaponId: "basic", cash: 0, ownedWeapons: ["basic"], ownedSkins: ["skin_1", "skin_2"] };
+  let guestInput = { dx: 0, fire: false, nova: false, isMobile: false, skinId: equippedSkinP2, weaponId: "basic", cash: 0, ownedWeapons: ["basic"], ownedSkins: ["skin_1", "skin_2"] };
   let connectTimer = null;
 
   let state = "menu", shopOpen = false;
@@ -450,22 +465,10 @@
   function isNetGuest() { return mode === "net" && connected && !isHost; }
   function isNetHostRoom() { return mode === "net" && connected && isHost; }
 
-  function activeCash() {
-    if (isNetGuest()) return netRoomCash;
-    return money;
-  }
-  function activeOwnedWeapons() {
-    if (isNetGuest()) return netRoomOwnedWeapons;
-    return owned;
-  }
-  function activeEquippedWeaponId() {
-    if (isNetGuest()) return netRoomEquippedWeapon;
-    return equipped;
-  }
-  function activeOwnedSkins() {
-    if (isNetGuest()) return netRoomOwnedSkins;
-    return ownedSkins;
-  }
+  function activeCash() { return isNetGuest() ? netRoomCash : money; }
+  function activeOwnedWeapons() { return isNetGuest() ? netRoomOwnedWeapons : owned; }
+  function activeEquippedWeaponId() { return isNetGuest() ? netRoomEquippedWeapon : equipped; }
+  function activeOwnedSkins() { return isNetGuest() ? netRoomOwnedSkins : ownedSkins; }
 
   function calcStageTarget(st) { return 120 + (st - 1) * 140; }
 
@@ -511,7 +514,6 @@
   }
 
   const getWeaponById = (id) => WEAPONS.find((w) => w.id === id) || WEAPONS[0];
-  const getWeapon = () => getWeaponById(activeEquippedWeaponId());
   const getSkin = (id) => SKINS.find((s) => s.id === id) || SKINS[0];
   const getBest = () => (mode === "1p" ? best1P : best2P);
 
@@ -894,46 +896,63 @@
     if (isNetHostRoom()) broadcastNet();
   }
 
-  function shoot(p, weaponOverrideId) {
+  function shoot(p, weaponOverrideId, mobileShooter) {
     if (!p.alive || shopOpen) return;
     const w = getWeaponById(weaponOverrideId || equipped), now = performance.now();
     if (now - p.lastShot < w.cooldown) return;
     p.lastShot = now;
     const color = w.color || p.color, y0 = p.y - 26;
-    if (w.id === "basic") {
-      bullets.push({ x: p.x, y: y0, vx: 0, vy: -820, dmg: 1, pierce: false, hitIds: new Set(), owner: p.id, color });
-    } else if (w.id === "triple") {
-      [-0.18, 0, 0.18].forEach((a) => bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * 820, vy: -Math.cos(a) * 820, dmg: 1, pierce: false, hitIds: new Set(), owner: p.id, color }));
-    } else if (w.id === "twin") {
-      [-10, 10].forEach((dx) => bullets.push({ x: p.x + dx, y: y0, vx: 0, vy: -940, dmg: 1.2, pierce: false, hitIds: new Set(), owner: p.id, color }));
-    } else if (w.id === "fire") {
-      [-6, 6].forEach((dx) => bullets.push({ x: p.x + dx, y: y0, vx: 0, vy: -880, dmg: 2, pierce: false, hitIds: new Set(), owner: p.id, color }));
-    } else if (w.id === "scatter") {
-      [-0.3, -0.1, 0.1, 0.3].forEach((a) => bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * 830, vy: -Math.cos(a) * 830, dmg: 1.2, pierce: false, hitIds: new Set(), owner: p.id, color }));
-    } else if (w.id === "pierce") {
-      bullets.push({ x: p.x, y: y0, vx: 0, vy: -1050, dmg: 2, pierce: true, hitIds: new Set(), owner: p.id, color });
-    } else if (w.id === "rail") {
-      bullets.push({ x: p.x, y: y0, vx: 0, vy: -1180, dmg: 3, pierce: true, hitIds: new Set(), owner: p.id, color });
-    } else if (w.id === "storm") {
-      [-0.28, -0.14, 0, 0.14, 0.28].forEach((a) => bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * 880, vy: -Math.cos(a) * 880, dmg: 1.5, pierce: false, hitIds: new Set(), owner: p.id, color }));
-    } else if (w.id === "solar") {
-      [-0.16, 0, 0.16].forEach((a) => bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * 920, vy: -Math.cos(a) * 920, dmg: 2.5, pierce: true, hitIds: new Set(), owner: p.id, color }));
-    } else {
-      [-0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36].forEach((a) => bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * 950, vy: -Math.cos(a) * 950, dmg: 2, pierce: false, hitIds: new Set(), owner: p.id, color }));
-    }
+    const mobile = typeof mobileShooter === "boolean" ? mobileShooter : isMobileDevice();
+    const wideWeapons = ["scatter", "storm", "galaxy", "rift", "starshatter", "supernova", "eternity"];
+    const spreadScale = mobile ? (wideWeapons.includes(w.id) ? 0.52 : 0.72) : 1;
+    const maxRange = mobile ? (wideWeapons.includes(w.id) ? canvas.height * 0.68 : canvas.height * 0.82) : Infinity;
+
+    const fireFan = (count, spread, speed, dmg, pierce = false) => {
+      const effectiveSpread = spread * spreadScale;
+      for (let i = 0; i < count; i++) {
+        const t = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
+        const a = t * effectiveSpread;
+        bullets.push({
+          x: p.x, y: y0,
+          vx: Math.sin(a) * speed, vy: -Math.cos(a) * speed,
+          traveled: 0, maxRange,
+          dmg, pierce, hitIds: new Set(), owner: p.id, color
+        });
+      }
+    };
+
+    if (w.id === "basic") fireFan(1, 0, 820, 1, false);
+    else if (w.id === "triple") fireFan(3, 0.18, 820, 1, false);
+    else if (w.id === "twin") [-10, 10].forEach((dx) => bullets.push({ x: p.x + dx * spreadScale, y: y0, vx: 0, vy: -940, traveled: 0, maxRange, dmg: 1.2, pierce: false, hitIds: new Set(), owner: p.id, color }));
+    else if (w.id === "fire") [-6, 6].forEach((dx) => bullets.push({ x: p.x + dx * spreadScale, y: y0, vx: 0, vy: -880, traveled: 0, maxRange, dmg: 2, pierce: false, hitIds: new Set(), owner: p.id, color }));
+    else if (w.id === "scatter") fireFan(4, 0.30, 830, 1.2, false);
+    else if (w.id === "pierce") fireFan(1, 0, 1050, 2, true);
+    else if (w.id === "rail") fireFan(1, 0, 1180, 3, true);
+    else if (w.id === "storm") fireFan(5, 0.28, 880, 1.5, false);
+    else if (w.id === "solar") fireFan(3, 0.16, 920, 2.5, true);
+    else if (w.id === "galaxy") fireFan(7, 0.36, 950, 2, false);
+    else if (w.id === "rift") fireFan(5, 0.26, 1050, 3.5, true);
+    else if (w.id === "starshatter") fireFan(9, 0.42, 980, 3, false);
+    else if (w.id === "quantum") fireFan(3, 0.14, 1250, 5, true);
+    else if (w.id === "supernova") fireFan(11, 0.48, 1020, 4, false);
+    else fireFan(13, 0.52, 1150, 6, true);
+
     playSound(w.id === "fire" || w.id === "solar" ? 370 : p.id === 1 ? 660 : 530, "sawtooth", 0.1, 0.05);
   }
 
-  function triggerNova(p) {
+  function triggerNova(p, mobileShooter) {
     if (!p.alive || shopOpen) return;
     const now = performance.now();
     if (now - p.lastNova < 1800) return;
     p.lastNova = now;
+    const mobile = typeof mobileShooter === "boolean" ? mobileShooter : isMobileDevice();
+    const maxRange = mobile ? Math.min(canvas.width, canvas.height) * 0.34 : Infinity;
     for (let i = 0; i < 8; i++) {
       const ang = (Math.PI * 2 / 8) * i;
       bullets.push({
         x: p.x, y: p.y,
         vx: Math.cos(ang) * 560, vy: Math.sin(ang) * 560,
+        traveled: 0, maxRange,
         dmg: 1.5, pierce: true, hitIds: new Set(), owner: p.id, color: "#facc15"
       });
     }
@@ -1004,7 +1023,7 @@
       const dx = (keys["ArrowRight"] || keys["KeyD"] ? 1 : 0) - (keys["ArrowLeft"] || keys["KeyA"] ? 1 : 0);
       const fire = Boolean(keys["Space"] || keys["Enter"] || keys["ArrowUp"] || keys["KeyW"]);
       const nova = Boolean(keys["ShiftLeft"] || keys["ShiftRight"]);
-      if (conn && conn.open) conn.send({ type: "input", data: { dx, fire, nova } });
+      if (conn && conn.open) conn.send({ type: "input", data: { dx, fire, nova, isMobile: isMobileDevice() } });
       return;
     }
 
@@ -1046,14 +1065,17 @@
       if (isNetHostRoom() && p2 && p2.alive) {
         p2.x += guestInput.dx * p2.speed * dt;
         p2.x = Math.max(p2.r, Math.min(canvas.width - p2.r, p2.x));
-        if (guestInput.fire) shoot(p2, guestInput.weaponId);
-        if (guestInput.nova) triggerNova(p2);
+        if (guestInput.fire) shoot(p2, guestInput.weaponId, guestInput.isMobile);
+        if (guestInput.nova) triggerNova(p2, guestInput.isMobile);
       }
     }
 
     for (let i = bullets.length - 1; i >= 0; i--) {
-      const b = bullets[i]; b.x += b.vx * dt; b.y += b.vy * dt;
-      if (b.y < -35 || b.y > canvas.height + 35 || b.x < -35 || b.x > canvas.width + 35) bullets.splice(i, 1);
+      const b = bullets[i];
+      const stepX = b.vx * dt, stepY = b.vy * dt;
+      b.x += stepX; b.y += stepY;
+      b.traveled = (b.traveled || 0) + Math.hypot(stepX, stepY);
+      if (b.traveled > (b.maxRange || Infinity) || b.y < -35 || b.y > canvas.height + 35 || b.x < -35 || b.x > canvas.width + 35) bullets.splice(i, 1);
     }
 
     for (let i = enemies.length - 1; i >= 0; i--) {
@@ -1228,7 +1250,7 @@
     conn = null; peer = null; isHost = false; connected = false;
     netRoomCash = 0; netRoomOwnedWeapons = ["basic"]; netRoomEquippedWeapon = "basic";
     netRoomOwnedSkins = ["skin_1", "skin_2"]; netRoomEquippedSkin = equippedSkinP2; netHostCash = 0;
-    guestInput = { dx: 0, fire: false, nova: false, skinId: equippedSkinP2, weaponId: "basic", cash: 0, ownedWeapons: ["basic"], ownedSkins: ["skin_1", "skin_2"] };
+    guestInput = { dx: 0, fire: false, nova: false, isMobile: false, skinId: equippedSkinP2, weaponId: "basic", cash: 0, ownedWeapons: ["basic"], ownedSkins: ["skin_1", "skin_2"] };
     byId("roomCode").textContent = "—";
     byId("copyCodeBtn").disabled = true;
     byId("leaveRoomBtn").disabled = true;
@@ -1275,6 +1297,7 @@
           guestInput.dx = Math.max(-1, Math.min(1, Number(msg.data?.dx) || 0));
           guestInput.fire = Boolean(msg.data?.fire);
           guestInput.nova = Boolean(msg.data?.nova);
+          guestInput.isMobile = Boolean(msg.data?.isMobile);
         } else if (msg.type === "guest_loadout" && msg.data) {
           if (typeof msg.data.cash === "number") guestInput.cash = Math.max(0, Math.floor(msg.data.cash));
           if (typeof msg.data.weaponId === "string") guestInput.weaponId = msg.data.weaponId;

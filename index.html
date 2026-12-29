@@ -186,7 +186,7 @@
     <div class="badge" id="hudStage" style="display:none;"><span id="lblStage">المرحلة</span>: <span id="stageVal">1</span> (<span id="stageProg">0/120</span>)</div>
     <div class="badge gold-color"><span id="lblMoney">الرصيد</span>: $<span id="money">0</span></div>
     <div class="badge"><span id="lblBest">أعلى نتيجة</span>: <span id="best">0</span></div>
-    <div class="badge p2-color" id="hudP2" style="display:none;"><span id="lblP2">اللاعب 2</span>: <span id="s2">0</span> | <span id="lblHp2">الدرع</span>: <span id="hp2">100%</span></div>
+    <div class="badge p2-color" id="hudP2" style="display:none;"><span id="lblP2">اللاعب 2</span>: <span id="s2">0</span> | <span id="lblHp2">الدرع</span>: <span id="hp2">100%</span> | <span id="lblCash2">رصيده</span>: $<span id="cash2">0</span></div>
     <div class="badge net-color" id="hudNet" style="display:none;">PeerJS: <span id="netBadge">غير متصل</span></div>
   </div>
   <div class="hud-actions">
@@ -349,7 +349,7 @@
       mode1: "فردي (1P)", mode2: "لاعبان محلي (2P)", modeNet: "غرفة أونلاين",
       playEndless: "اللعب اللانهائي", playLevels: "مود المراحل (Levels)",
       stage: "المرحلة", stageCleared: (st, bonus) => `المرحلة ${st} (+$${bonus})`,
-      solo: "اللاعب", p1: "اللاعب 1", p2: "اللاعب 2", shield: "الدرع", destroyed: "مدمّر",
+      solo: "اللاعب", p1: "اللاعب 1", p2: "اللاعب 2", shield: "الدرع", destroyed: "مدمّر", cash2: "رصيده",
       best: "أعلى نتيجة", money: "الرصيد", shopBtn: "المتجر (B)", download: "تحميل اللعبة",
       menuShop: "متجر الأسلحة والسكنات", shopTitle: "متجر الأسلحة والسكنات",
       shopHint: "النيزك الصغير = $1 | الكبير = $5 | المتعرّج = $3 | المدرّع = $8",
@@ -362,7 +362,7 @@
       t1: "حارس المجرة - فردي", t2: "حارس المجرة - لاعبان", tNet: "حارس المجرة - أونلاين",
       d1: "حطّم النيازك لجمع المال واشترِ أسلحة و100 سكن (مطرّز أو غير مطرّز)!",
       d2: "تعاونا أو تنافسا على نفس الجهاز واختارا سكن لكل لاعب!",
-      dNet: "أنشئ غرفة أو انضم برمز صديقك للعب عبر الإنترنت.",
+      dNet: "في الغرفة الخاصة يحصل كل لاعب على رصيده من النيازك التي يحطّمها فقط.",
       c1t: "التحكم (المركبة الزرقاء)", c1m: "الحركة: الأسهم أو A / D أو الفأرة", c1f: "الإطلاق: Space أو Enter أو السهم للأعلى (Shift: موجة)",
       p1t: "اللاعب 1 (الأزرق)", p1m: "الحركة: الأسهم يمين / يسار", p1f: "الإطلاق: Enter أو السهم للأعلى",
       p2t: "اللاعب 2 (الأخضر)", p2m: "الحركة: A / D", p2f: "الإطلاق: Space أو W",
@@ -376,7 +376,7 @@
       mode1: "Solo (1P)", mode2: "Local 2P", modeNet: "Online Room",
       playEndless: "Endless Mode", playLevels: "Levels Mode",
       stage: "Stage", stageCleared: (st, bonus) => `Stage ${st} (+$${bonus})`,
-      solo: "Player", p1: "Player 1", p2: "Player 2", shield: "Shield", destroyed: "Destroyed",
+      solo: "Player", p1: "Player 1", p2: "Player 2", shield: "Shield", destroyed: "Destroyed", cash2: "Cash",
       best: "Best", money: "Cash", shopBtn: "Shop (B)", download: "Download Game",
       menuShop: "Weapons & Skins Shop", shopTitle: "Weapons & Skins Shop",
       shopHint: "Small = $1 | Large = $5 | Zigzag = $3 | Armored = $8",
@@ -389,7 +389,7 @@
       t1: "Galaxy Guard - Solo", t2: "Galaxy Guard - 2 Players", tNet: "Galaxy Guard - Online",
       d1: "Destroy meteors for cash and buy weapons & 100 skins!",
       d2: "Team up or compete on one device and pick skins for both players!",
-      dNet: "Create a room or join a friend using PeerJS.",
+      dNet: "In private rooms, each player earns cash only from meteors they destroy.",
       c1t: "Controls (Blue Ship)", c1m: "Move: Arrows, A / D, or Mouse", c1f: "Fire: Space, Enter, or Up Arrow (Shift: Nova)",
       p1t: "Player 1 (Blue)", p1m: "Move: Left / Right Arrows", p1f: "Fire: Enter or Up Arrow",
       p2t: "Player 2 (Green)", p2m: "Move: A / D", p2f: "Fire: Space or W",
@@ -404,6 +404,7 @@
   let mode = ["1p", "2p", "net"].includes(Storage.get("galaxy_mode", "1p")) ? Storage.get("galaxy_mode", "1p") : "1p";
   let playStyle = Storage.get("galaxy_play_style", "endless") === "levels" ? "levels" : "endless";
   let muted = Storage.get("galaxy_muted", "0") === "1";
+
   let money = Math.max(0, Number(Storage.get("galaxy_money", 0)) || 0);
   let owned = Storage.getList("galaxy_owned_weapons", ["basic"]); if (!owned.includes("basic")) owned.push("basic");
   let equipped = Storage.get("galaxy_equipped_weapon", "basic"); if (!owned.includes(equipped)) equipped = "basic";
@@ -417,6 +418,14 @@
   let equippedSkinP2 = Storage.get("galaxy_equipped_skin_p2", "skin_2");
   if (!ownedSkins.includes(equippedSkinP2)) equippedSkinP2 = "skin_2";
 
+  // Room-scoped state for Guest (and mirrored for Host)
+  let netRoomCash = 0;
+  let netRoomOwnedWeapons = ["basic"];
+  let netRoomEquippedWeapon = "basic";
+  let netRoomOwnedSkins = ["skin_1", "skin_2"];
+  let netRoomEquippedSkin = "skin_2";
+  let netHostCash = 0;
+
   let shopTab = "weapons";
   let skinFilter = "all";
   let skinTargetPlayer = 1;
@@ -428,7 +437,7 @@
   let stage = 1, stageScore = 0, stageTarget = 120, bannerTimer = null;
 
   let peer = null, conn = null, isHost = false, connected = false;
-  let guestInput = { dx: 0, fire: false, nova: false, skinId: equippedSkinP2 };
+  let guestInput = { dx: 0, fire: false, nova: false, skinId: equippedSkinP2, weaponId: "basic", cash: 0, ownedWeapons: ["basic"], ownedSkins: ["skin_1", "skin_2"] };
   let connectTimer = null;
 
   let state = "menu", shopOpen = false;
@@ -437,6 +446,26 @@
 
   const canvas = byId("game"), ctx = canvas.getContext("2d");
   const overlay = byId("overlay"), shopModal = byId("shopModal"), shopGrid = byId("shopGrid"), touchPad = byId("touchPad"), stageBanner = byId("stageBanner");
+
+  function isNetGuest() { return mode === "net" && connected && !isHost; }
+  function isNetHostRoom() { return mode === "net" && connected && isHost; }
+
+  function activeCash() {
+    if (isNetGuest()) return netRoomCash;
+    return money;
+  }
+  function activeOwnedWeapons() {
+    if (isNetGuest()) return netRoomOwnedWeapons;
+    return owned;
+  }
+  function activeEquippedWeaponId() {
+    if (isNetGuest()) return netRoomEquippedWeapon;
+    return equipped;
+  }
+  function activeOwnedSkins() {
+    if (isNetGuest()) return netRoomOwnedSkins;
+    return ownedSkins;
+  }
 
   function calcStageTarget(st) { return 120 + (st - 1) * 140; }
 
@@ -481,7 +510,8 @@
     } catch (_) {}
   }
 
-  const getWeapon = () => WEAPONS.find((w) => w.id === equipped) || WEAPONS[0];
+  const getWeaponById = (id) => WEAPONS.find((w) => w.id === id) || WEAPONS[0];
+  const getWeapon = () => getWeaponById(activeEquippedWeaponId());
   const getSkin = (id) => SKINS.find((s) => s.id === id) || SKINS[0];
   const getBest = () => (mode === "1p" ? best1P : best2P);
 
@@ -497,13 +527,21 @@
   function applySkinToPlayer(playerNum, skinId) {
     const sk = getSkin(skinId);
     if (playerNum === 1) {
-      equippedSkinP1 = sk.id;
-      if (players[0]) { players[0].color = sk.color; players[0].skinId = sk.id; }
+      if (isNetGuest()) {
+        netRoomEquippedSkin = sk.id;
+        if (conn && conn.open) conn.send({ type: "guest_loadout", data: { cash: netRoomCash, skinId: netRoomEquippedSkin, weaponId: netRoomEquippedWeapon, ownedWeapons: netRoomOwnedWeapons, ownedSkins: netRoomOwnedSkins } });
+      } else {
+        equippedSkinP1 = sk.id;
+        if (players[0]) { players[0].color = sk.color; players[0].skinId = sk.id; }
+      }
     } else {
-      equippedSkinP2 = sk.id;
-      if (players[1]) { players[1].color = sk.color; players[1].skinId = sk.id; }
-      if (mode === "net" && connected && !isHost && conn && conn.open) {
-        conn.send({ type: "skin", skinId: sk.id });
+      if (isNetGuest()) {
+        netRoomEquippedSkin = sk.id;
+        if (conn && conn.open) conn.send({ type: "guest_loadout", data: { cash: netRoomCash, skinId: netRoomEquippedSkin, weaponId: netRoomEquippedWeapon, ownedWeapons: netRoomOwnedWeapons, ownedSkins: netRoomOwnedSkins } });
+      } else {
+        equippedSkinP2 = sk.id;
+        if (players[1]) { players[1].color = sk.color; players[1].skinId = sk.id; }
+        if (isNetHostRoom()) broadcastNet();
       }
     }
   }
@@ -535,8 +573,9 @@
 
   function updateHUD() {
     const t = I18N[lang];
-    byId("money").textContent = money;
-    byId("shopMoney").textContent = money;
+    const shownCash = activeCash();
+    byId("money").textContent = shownCash;
+    byId("shopMoney").textContent = shownCash;
     byId("best").textContent = getBest();
     byId("hudStage").style.display = playStyle === "levels" ? "block" : "none";
     byId("lblStage").textContent = t.stage;
@@ -549,6 +588,10 @@
     if (players[1]) {
       byId("s2").textContent = players[1].score;
       byId("hp2").textContent = players[1].alive ? players[1].hp + "%" : t.destroyed;
+      const p2Cash = isNetHostRoom() ? guestInput.cash : (isNetGuest() ? netHostCash : 0);
+      byId("lblCash2").style.display = mode === "net" && connected ? "inline" : "none";
+      byId("cash2").style.display = mode === "net" && connected ? "inline" : "none";
+      byId("cash2").textContent = p2Cash;
     }
     byId("netBadge").textContent = connected ? (isHost ? "Host" : "Guest") : "غير متصل";
     touchPad.classList.toggle("active", state === "play" && !shopOpen && mode !== "2p");
@@ -560,7 +603,12 @@
     byId("shopHint").textContent = t.shopHint;
     byId("shopMoneyLbl").textContent = t.money;
     byId("closeShopBtn").textContent = t.close;
-    byId("shopMoney").textContent = money;
+
+    const cashNow = activeCash();
+    const ownedW = activeOwnedWeapons();
+    const eqW = activeEquippedWeaponId();
+    const ownedS = activeOwnedSkins();
+    byId("shopMoney").textContent = cashNow;
 
     byId("tabWeaponsBtn").textContent = t.tabWeapons;
     byId("tabSkinsBtn").textContent = t.tabSkins;
@@ -577,7 +625,8 @@
     byId("filterPlainBtn").classList.toggle("active-tab", skinFilter === "plain");
 
     const targetBar = byId("playerTargetBar");
-    targetBar.classList.toggle("open", shopTab === "skins");
+    const allowTargetP2 = shopTab === "skins" && !isNetGuest();
+    targetBar.classList.toggle("open", allowTargetP2);
     byId("targetPlayerLbl").textContent = t.targetLbl;
     byId("targetP1Btn").textContent = t.targetP1;
     byId("targetP2Btn").textContent = t.targetP2;
@@ -588,7 +637,7 @@
 
     if (shopTab === "weapons") {
       WEAPONS.forEach((w) => {
-        const isOwned = owned.includes(w.id), isEq = equipped === w.id;
+        const isOwned = ownedW.includes(w.id), isEq = eqW === w.id;
         const card = document.createElement("div"); card.className = "w-card" + (isEq ? " equipped" : "");
         const top = document.createElement("div");
         const n = document.createElement("div"); n.className = "w-name"; n.textContent = lang === "ar" ? w.arName : w.enName;
@@ -599,8 +648,15 @@
         const btn = document.createElement("button"); btn.type = "button";
         if (isEq) { btn.className = "w-btn active"; btn.disabled = true; btn.textContent = t.equipped; }
         else if (isOwned) { btn.className = "w-btn equip"; btn.textContent = t.equip; }
-        else { btn.className = "w-btn"; btn.disabled = money < w.price; btn.textContent = t.buy; }
+        else { btn.className = "w-btn"; btn.disabled = cashNow < w.price; btn.textContent = t.buy; }
         btn.addEventListener("click", () => {
+          if (isNetGuest()) {
+            if (isOwned) netRoomEquippedWeapon = w.id;
+            else if (netRoomCash >= w.price) { netRoomCash -= w.price; netRoomOwnedWeapons.push(w.id); netRoomEquippedWeapon = w.id; }
+            if (conn && conn.open) conn.send({ type: "guest_loadout", data: { cash: netRoomCash, skinId: netRoomEquippedSkin, weaponId: netRoomEquippedWeapon, ownedWeapons: netRoomOwnedWeapons, ownedSkins: netRoomOwnedSkins } });
+            updateHUD(); renderShop();
+            return;
+          }
           if (isOwned) { equipped = w.id; saveEconomy(); renderShop(); }
           else if (money >= w.price) { money -= w.price; owned.push(w.id); equipped = w.id; saveEconomy(); updateHUD(); renderShop(); }
         });
@@ -615,13 +671,14 @@
       return true;
     });
 
-    const targetEqId = skinTargetPlayer === 1 ? equippedSkinP1 : equippedSkinP2;
+    const targetPlayerNum = isNetGuest() ? 1 : skinTargetPlayer;
+    const targetEqId = isNetGuest() ? netRoomEquippedSkin : (targetPlayerNum === 1 ? equippedSkinP1 : equippedSkinP2);
 
     filteredSkins.forEach((s) => {
-      const isOwned = ownedSkins.includes(s.id);
+      const isOwned = ownedS.includes(s.id);
       const isEqTarget = targetEqId === s.id;
-      const isEqP1 = equippedSkinP1 === s.id;
-      const isEqP2 = equippedSkinP2 === s.id;
+      const isEqP1 = (isNetGuest() ? netRoomEquippedSkin : equippedSkinP1) === s.id;
+      const isEqP2 = !isNetGuest() && equippedSkinP2 === s.id;
 
       const card = document.createElement("div"); card.className = "w-card" + (isEqTarget ? " equipped" : "");
       const top = document.createElement("div");
@@ -637,16 +694,10 @@
       tagRow.appendChild(tag);
 
       if (isEqP1) {
-        const b1 = document.createElement("span");
-        b1.className = "tag-pill";
-        b1.textContent = "P1";
-        tagRow.appendChild(b1);
+        const b1 = document.createElement("span"); b1.className = "tag-pill"; b1.textContent = "P1"; tagRow.appendChild(b1);
       }
       if (isEqP2) {
-        const b2 = document.createElement("span");
-        b2.className = "tag-pill p2-badge";
-        b2.textContent = "P2";
-        tagRow.appendChild(b2);
+        const b2 = document.createElement("span"); b2.className = "tag-pill p2-badge"; b2.textContent = "P2"; tagRow.appendChild(b2);
       }
 
       const n = document.createElement("div"); n.className = "w-name"; n.textContent = lang === "ar" ? s.arName : s.enName;
@@ -658,21 +709,28 @@
       const btn = document.createElement("button"); btn.type = "button";
       if (isEqTarget) {
         btn.className = "w-btn active"; btn.disabled = true;
-        btn.textContent = skinTargetPlayer === 1 ? t.equippedP1 : t.equippedP2;
+        btn.textContent = targetPlayerNum === 1 ? t.equippedP1 : t.equippedP2;
       } else if (isOwned) {
         btn.className = "w-btn equip";
-        btn.textContent = `${t.equip} (${skinTargetPlayer === 1 ? "P1" : "P2"})`;
+        btn.textContent = isNetGuest() ? t.equip : `${t.equip} (${targetPlayerNum === 1 ? "P1" : "P2"})`;
       } else {
-        btn.className = "w-btn"; btn.disabled = money < s.price;
+        btn.className = "w-btn"; btn.disabled = cashNow < s.price;
         btn.textContent = t.buy;
       }
       btn.addEventListener("click", () => {
+        if (isNetGuest()) {
+          if (isOwned) netRoomEquippedSkin = s.id;
+          else if (netRoomCash >= s.price) { netRoomCash -= s.price; netRoomOwnedSkins.push(s.id); netRoomEquippedSkin = s.id; }
+          if (conn && conn.open) conn.send({ type: "guest_loadout", data: { cash: netRoomCash, skinId: netRoomEquippedSkin, weaponId: netRoomEquippedWeapon, ownedWeapons: netRoomOwnedWeapons, ownedSkins: netRoomOwnedSkins } });
+          updateHUD(); renderShop();
+          return;
+        }
         if (isOwned) {
-          applySkinToPlayer(skinTargetPlayer, s.id);
+          applySkinToPlayer(targetPlayerNum, s.id);
           saveEconomy(); renderShop();
         } else if (money >= s.price) {
           money -= s.price; ownedSkins.push(s.id);
-          applySkinToPlayer(skinTargetPlayer, s.id);
+          applySkinToPlayer(targetPlayerNum, s.id);
           saveEconomy(); updateHUD(); renderShop();
         }
       });
@@ -714,6 +772,7 @@
     byId("lblP1").textContent = mode === "1p" ? t.solo : t.p1;
     byId("lblP2").textContent = t.p2;
     byId("lblHp1").textContent = t.shield; byId("lblHp2").textContent = t.shield;
+    byId("lblCash2").textContent = t.cash2;
     byId("lblBest").textContent = t.best; byId("lblMoney").textContent = t.money;
 
     if (mode === "2p") {
@@ -732,11 +791,11 @@
     } else if (state === "gameover" && players.length) {
       if (mode === "1p") {
         byId("title").textContent = t.over;
-        byId("desc").textContent = t.sum1(players[0].score, best1P, money, playStyle === "levels" ? bestStage : 0);
+        byId("desc").textContent = t.sum1(players[0].score, best1P, activeCash(), playStyle === "levels" ? bestStage : 0);
       } else if (players.length === 2) {
         const [p1, p2] = players;
         byId("title").textContent = p1.score > p2.score ? t.win1 : p2.score > p1.score ? t.win2 : t.draw;
-        byId("desc").textContent = t.sum2(p1.score, p2.score, money);
+        byId("desc").textContent = t.sum2(p1.score, p2.score, activeCash());
       }
       byId("startBtn").textContent = t.restart;
     }
@@ -783,7 +842,7 @@
   byId("targetP2Btn").addEventListener("click", () => { skinTargetPlayer = 2; renderShop(); });
   shopModal.addEventListener("click", (e) => { if (e.target === shopModal) toggleShop(false); });
   byId("startBtn").addEventListener("click", () => {
-    if (mode === "net" && connected && !isHost && conn) { conn.send({ type: "restart" }); return; }
+    if (isNetGuest() && conn) { conn.send({ type: "restart" }); return; }
     startGame();
   });
 
@@ -823,7 +882,8 @@
       players = [
         { id: 1, x: canvas.width * 0.5, y: canvas.height - 88, r: 22, hp: 120, score: 0, speed: 520, color: p1Skin.color, skinId: p1Skin.id, alive: true, lastShot: 0, lastNova: 0, invuln: 0 }
       ];
-      if (mode === "net" && isHost && connected) {
+      if (isNetHostRoom()) {
+        guestInput.cash = 0;
         const netP2Skin = getSkin(guestInput.skinId || equippedSkinP2);
         players.push({ id: 2, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: netP2Skin.color, skinId: netP2Skin.id, alive: true, lastShot: 0, lastNova: 0, invuln: 0 });
       }
@@ -831,12 +891,12 @@
     bullets = []; enemies = []; particles = []; popups = []; spawnAcc = 0;
     state = "play"; overlay.classList.add("hidden"); applyUI();
     if (playStyle === "levels") showStageBanner(I18N[lang].stage + " 1");
-    if (mode === "net" && isHost) broadcastNet();
+    if (isNetHostRoom()) broadcastNet();
   }
 
-  function shoot(p) {
+  function shoot(p, weaponOverrideId) {
     if (!p.alive || shopOpen) return;
-    const w = getWeapon(), now = performance.now();
+    const w = getWeaponById(weaponOverrideId || equipped), now = performance.now();
     if (now - p.lastShot < w.cooldown) return;
     p.lastShot = now;
     const color = w.color || p.color, y0 = p.y - 26;
@@ -926,6 +986,8 @@
         type: "snapshot",
         data: {
           state, playStyle, stage, stageScore, stageTarget, best: best2P,
+          p1Cash: money,
+          p2Cash: guestInput.cash,
           players: players.map(p => ({ id: p.id, x: p.x / canvas.width, y: p.y / canvas.height, r: p.r, hp: p.hp, score: p.score, color: p.color, skinId: p.skinId, alive: p.alive })),
           enemies: enemies.map(e => ({ x: e.x / canvas.width, y: e.y / canvas.height, r: e.r, kind: e.kind, rot: e.rot })),
           bullets: bullets.map(b => ({ x: b.x / canvas.width, y: b.y / canvas.height, color: b.color, pierce: b.pierce }))
@@ -938,12 +1000,11 @@
     stars.forEach((st) => { st.y += st.s * 36 * dt; if (st.y > canvas.height) { st.y = 0; st.x = Math.random() * canvas.width; } });
     if (state !== "play" || shopOpen) return;
 
-    const isNetGuest = mode === "net" && connected && !isHost;
-    if (isNetGuest) {
+    if (isNetGuest()) {
       const dx = (keys["ArrowRight"] || keys["KeyD"] ? 1 : 0) - (keys["ArrowLeft"] || keys["KeyA"] ? 1 : 0);
       const fire = Boolean(keys["Space"] || keys["Enter"] || keys["ArrowUp"] || keys["KeyW"]);
       const nova = Boolean(keys["ShiftLeft"] || keys["ShiftRight"]);
-      if (conn && conn.open) conn.send({ type: "input", data: { dx, fire, nova, skinId: equippedSkinP2 } });
+      if (conn && conn.open) conn.send({ type: "input", data: { dx, fire, nova } });
       return;
     }
 
@@ -982,10 +1043,10 @@
         if (keys["ShiftLeft"] || keys["ShiftRight"]) triggerNova(p1);
         p1.x = Math.max(p1.r, Math.min(canvas.width - p1.r, p1.x));
       }
-      if (mode === "net" && connected && p2 && p2.alive) {
+      if (isNetHostRoom() && p2 && p2.alive) {
         p2.x += guestInput.dx * p2.speed * dt;
         p2.x = Math.max(p2.r, Math.min(canvas.width - p2.r, p2.x));
-        if (guestInput.fire) shoot(p2);
+        if (guestInput.fire) shoot(p2, guestInput.weaponId);
         if (guestInput.nova) triggerNova(p2);
       }
     }
@@ -1013,7 +1074,19 @@
             addExplosion(e.x, e.y, fx, 16);
             playSound(e.kind === "armored" ? 85 : e.kind === "large" ? 115 : 165, "square", 0.2, 0.06);
             if (e.kind === "splitter") spawnMiniShards(e);
-            money += e.reward; saveEconomy();
+
+            if (isNetHostRoom()) {
+              if (b.owner === 2) {
+                guestInput.cash += e.reward;
+              } else {
+                money += e.reward;
+                saveEconomy();
+              }
+            } else {
+              money += e.reward;
+              saveEconomy();
+            }
+
             popups.push({ x: e.x, y: e.y, text: `+$${e.reward}`, life: 1 });
             enemies.splice(i, 1);
             const sh = players.find((pl) => pl.id === b.owner);
@@ -1054,7 +1127,7 @@
     for (let i = popups.length - 1; i >= 0; i--) { const pp = popups[i]; pp.y -= 45 * dt; pp.life -= 1.1 * dt; if (pp.life <= 0) popups.splice(i, 1); }
 
     syncAcc += dt;
-    if (mode === "net" && isHost && syncAcc >= 0.05) { syncAcc = 0; broadcastNet(); }
+    if (isNetHostRoom() && syncAcc >= 0.05) { syncAcc = 0; broadcastNet(); }
   }
 
   function drawShip(p) {
@@ -1153,7 +1226,9 @@
     try { if (conn) conn.close(); } catch (_) {}
     try { if (peer) peer.destroy(); } catch (_) {}
     conn = null; peer = null; isHost = false; connected = false;
-    guestInput = { dx: 0, fire: false, nova: false, skinId: equippedSkinP2 };
+    netRoomCash = 0; netRoomOwnedWeapons = ["basic"]; netRoomEquippedWeapon = "basic";
+    netRoomOwnedSkins = ["skin_1", "skin_2"]; netRoomEquippedSkin = equippedSkinP2; netHostCash = 0;
+    guestInput = { dx: 0, fire: false, nova: false, skinId: equippedSkinP2, weaponId: "basic", cash: 0, ownedWeapons: ["basic"], ownedSkins: ["skin_1", "skin_2"] };
     byId("roomCode").textContent = "—";
     byId("copyCodeBtn").disabled = true;
     byId("leaveRoomBtn").disabled = true;
@@ -1177,13 +1252,19 @@
       connected = true;
       byId("netStatus").textContent = host ? "انضم لاعب إلى الغرفة! جاهز للبدء." : "تم الاتصال بالمضيف.";
       if (host) {
+        guestInput.cash = 0;
         if (state === "play" && !players[1]) {
           const netP2Skin = getSkin(guestInput.skinId || equippedSkinP2);
           players.push({ id: 2, x: canvas.width * 0.65, y: canvas.height - 88, r: 22, hp: 100, score: 0, speed: 490, color: netP2Skin.color, skinId: netP2Skin.id, alive: true, lastShot: 0, lastNova: 0, invuln: 0 });
         }
         broadcastNet();
       } else {
-        c.send({ type: "hello", skinId: equippedSkinP2 });
+        netRoomCash = 0;
+        netRoomOwnedWeapons = ["basic"];
+        netRoomEquippedWeapon = "basic";
+        netRoomOwnedSkins = ["skin_1", "skin_2"];
+        netRoomEquippedSkin = "skin_2";
+        c.send({ type: "guest_loadout", data: { cash: netRoomCash, skinId: netRoomEquippedSkin, weaponId: netRoomEquippedWeapon, ownedWeapons: netRoomOwnedWeapons, ownedSkins: netRoomOwnedSkins } });
       }
       applyUI();
     });
@@ -1191,38 +1272,24 @@
       if (!msg || !msg.type) return;
       if (isHost) {
         if (msg.type === "input") {
-          const incomingSkin = typeof msg.data?.skinId === "string" ? msg.data.skinId : guestInput.skinId;
-          guestInput = {
-            dx: Math.max(-1, Math.min(1, Number(msg.data?.dx) || 0)),
-            fire: Boolean(msg.data?.fire),
-            nova: Boolean(msg.data?.nova),
-            skinId: incomingSkin
-          };
-          if (incomingSkin && players[1] && players[1].skinId !== incomingSkin) {
-            const sk = getSkin(incomingSkin);
-            players[1].skinId = sk.id;
-            players[1].color = sk.color;
-          }
-        } else if (msg.type === "skin" && typeof msg.skinId === "string") {
-          guestInput.skinId = msg.skinId;
-          if (players[1]) {
-            const sk = getSkin(msg.skinId);
-            players[1].skinId = sk.id;
-            players[1].color = sk.color;
-          }
-          broadcastNet();
-        } else if (msg.type === "restart") startGame();
-        else if (msg.type === "hello") {
-          if (typeof msg.skinId === "string") {
-            guestInput.skinId = msg.skinId;
+          guestInput.dx = Math.max(-1, Math.min(1, Number(msg.data?.dx) || 0));
+          guestInput.fire = Boolean(msg.data?.fire);
+          guestInput.nova = Boolean(msg.data?.nova);
+        } else if (msg.type === "guest_loadout" && msg.data) {
+          if (typeof msg.data.cash === "number") guestInput.cash = Math.max(0, Math.floor(msg.data.cash));
+          if (typeof msg.data.weaponId === "string") guestInput.weaponId = msg.data.weaponId;
+          if (Array.isArray(msg.data.ownedWeapons)) guestInput.ownedWeapons = msg.data.ownedWeapons;
+          if (Array.isArray(msg.data.ownedSkins)) guestInput.ownedSkins = msg.data.ownedSkins;
+          if (typeof msg.data.skinId === "string") {
+            guestInput.skinId = msg.data.skinId;
             if (players[1]) {
-              const sk = getSkin(msg.skinId);
+              const sk = getSkin(msg.data.skinId);
               players[1].skinId = sk.id;
               players[1].color = sk.color;
             }
           }
           broadcastNet();
-        }
+        } else if (msg.type === "restart") startGame();
       } else if (msg.type === "snapshot") {
         const d = msg.data || {};
         state = d.state || "menu";
@@ -1230,17 +1297,20 @@
         if (typeof d.stage === "number") stage = d.stage;
         if (typeof d.stageScore === "number") stageScore = d.stageScore;
         if (typeof d.stageTarget === "number") stageTarget = d.stageTarget;
+        if (typeof d.p2Cash === "number") netRoomCash = Math.max(0, Math.floor(d.p2Cash));
+        if (typeof d.p1Cash === "number") netHostCash = Math.max(0, Math.floor(d.p1Cash));
         overlay.classList.toggle("hidden", state === "play");
         players = (d.players || []).map(p => ({ ...p, x: (Number(p.x) || 0.5) * canvas.width, y: (Number(p.y) || 0.85) * canvas.height, speed: 490, lastShot: 0, lastNova: 0, invuln: 0 }));
         enemies = (d.enemies || []).map(e => ({ ...e, kind: e.kind || "small", baseX: null, phase: 0, x: (Number(e.x) || 0.5) * canvas.width, y: (Number(e.y) || 0) * canvas.height, hp: 1, vy: 0, vrot: 0, reward: 1, pts: 10, id: Math.random() }));
         bullets = (d.bullets || []).map(b => ({ ...b, x: (Number(b.x) || 0.5) * canvas.width, y: (Number(b.y) || 0.5) * canvas.height, vx: 0, vy: 0, dmg: 1, hitIds: new Set(), owner: 1 }));
         if (typeof d.best === "number") saveBest(d.best);
         updateHUD();
+        if (shopOpen) renderShop();
       }
     });
     c.on("close", () => {
       if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
-      connected = false; conn = null; guestInput = { dx: 0, fire: false, nova: false, skinId: equippedSkinP2 };
+      connected = false; conn = null;
       if (isHost) players = players.slice(0, 1);
       byId("netStatus").textContent = "انقطع الاتصال."; applyUI();
     });

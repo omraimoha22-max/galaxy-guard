@@ -125,7 +125,7 @@
   }
   #shopModal.open { display: flex; }
   .shop-box {
-    width: 100%; max-width: 860px; max-height: 90vh; overflow-y: auto;
+    width: 100%; max-width: 880px; max-height: 90vh; overflow-y: auto;
     background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 22px; padding: 20px;
   }
   .shop-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -221,7 +221,7 @@
   <div class="menu-box">
     <h1>حارس المجرة | Galaxy Guard</h1>
     <h2 class="mode-heading" id="title">حارس المجرة - فردي</h2>
-    <p class="subtitle" id="desc">حطّم النيازك لجمع المال (صغير $1، كبير $5، متعرّج $3، مدرّع $8) واشترِ 15 سلاحاً و100 سكن!</p>
+    <p class="subtitle" id="desc">حطّم النيازك لجمع المال واشترِ 15 سلاحاً و100 مركبة و100 سكن!</p>
 
     <div class="mode-switch">
       <button class="mode-btn active" id="mode1Btn" type="button">فردي (1P)</button>
@@ -265,7 +265,7 @@
 
     <div class="menu-cta">
       <button id="startBtn" type="button">ابدأ المعركة</button>
-      <button class="pill-btn" id="menuShopBtn" type="button">متجر الأسلحة والسكنات</button>
+      <button class="pill-btn" id="menuShopBtn" type="button">متجر الأسلحة والمركبات والسكنات</button>
     </div>
   </div>
 </div>
@@ -274,8 +274,8 @@
   <div class="shop-box">
     <div class="shop-top">
       <div>
-        <strong id="shopTitle" style="font-size:20px;color:#38bdf8;">متجر الأسلحة والسكنات</strong>
-        <div id="shopHint" style="font-size:13px;color:#94a3b8;">النيزك الصغير = $1 | الكبير = $5 | المتعرّج = $3 | المدرّع = $8</div>
+        <strong id="shopTitle" style="font-size:20px;color:#38bdf8;">متجر الأسلحة والمركبات والسكنات</strong>
+        <div id="shopHint" style="font-size:13px;color:#94a3b8;">النيزك الصغير = $1 | الكبير = $5 | المتعرّج = $3 | المدرّع = $8 (عرش الأبدية ×3)</div>
       </div>
       <div style="display:flex;align-items:center;gap:10px;">
         <span class="badge gold-color"><span id="shopMoneyLbl">الرصيد</span>: $<span id="shopMoney">0</span></span>
@@ -284,6 +284,7 @@
     </div>
     <div class="shop-tabs">
       <button class="pill-btn active-tab" id="tabWeaponsBtn" type="button">الأسلحة (15)</button>
+      <button class="pill-btn" id="tabShipsBtn" type="button">المركبات (100)</button>
       <button class="pill-btn" id="tabSkinsBtn" type="button">السكنات (100)</button>
       <div class="skin-filters" id="skinFilters">
         <button class="pill-btn active-tab" id="filterAllBtn" type="button">الكل</button>
@@ -292,7 +293,7 @@
       </div>
     </div>
     <div class="player-target-bar" id="playerTargetBar">
-      <span id="targetPlayerLbl" style="font-size:13.5px;font-weight:700;color:#cbd5e1;">تجهيز السكن لـ:</span>
+      <span id="targetPlayerLbl" style="font-size:13.5px;font-weight:700;color:#cbd5e1;">تجهيز لـ:</span>
       <button class="pill-btn active-tab" id="targetP1Btn" type="button">اللاعب 1 (P1)</button>
       <button class="pill-btn" id="targetP2Btn" type="button">اللاعب 2 (P2)</button>
     </div>
@@ -313,9 +314,7 @@
       const touch = (navigator.maxTouchPoints || 0) > 0;
       const narrow = Math.min(window.innerWidth, window.innerHeight) <= 820;
       return Boolean(coarse || (touch && narrow));
-    } catch (_) {
-      return false;
-    }
+    } catch (_) { return false; }
   }
 
   const Storage = {
@@ -346,8 +345,32 @@
     { id: "starshatter", price: 4100, cooldown: 135, color: "#2dd4bf", arName: "مدمر النجوم",      enName: "Starshatter",      arDesc: "9 طلقات مروحية كثيفة بضرر 3.",        enDesc: "9-way heavy star fan (dmg 3)." },
     { id: "quantum",     price: 5200, cooldown: 130, color: "#38bdf8", arName: "شعاع الفناء الكمّي", enName: "Quantum Eraser",   arDesc: "3 حزم ليزر خارقة فائقة السرعة بضرر 5.", enDesc: "Triple hyper piercing beams (dmg 5)." },
     { id: "supernova",   price: 6500, cooldown: 125, color: "#fb7185", arName: "انفجار السوبرنوفا", enName: "Supernova Burst",  arDesc: "11 قذيفة كونية واسعة بضرر 4.",        enDesc: "11-way cosmic barrage (dmg 4)." },
-    { id: "eternity",    price: 8500, cooldown: 115, color: "#fde047", arName: "عرش الأبدية",      enName: "Eternity Throne",  arDesc: "13 شعاعاً خارقاً مدمّراً بضرر 6.",     enDesc: "13 piercing god-rays (dmg 6)." }
+    { id: "eternity",    price: 8500, cooldown: 115, color: "#fde047", arName: "عرش الأبدية (×3)", enName: "Eternity Throne (×3)", arDesc: "13 شعاعاً خارقاً + يضاعف مبلغ النيازك ×3.", enDesc: "13 piercing god-rays + 3x meteor cash." }
   ];
+
+  const SHIPS = Array.from({ length: 100 }, (_, i) => {
+    const idx = i + 1;
+    const t = i / 99;
+    const price = idx === 1 ? 0 : idx === 100 ? 10000 : Math.max(25, Math.round(25 + Math.pow(t, 1.85) * 9975));
+    const hp = Math.round(110 + t * 290);
+    const speed = Math.round(480 + t * 280);
+    const shapes = ["delta", "wing", "nova", "dread"];
+    const shape = shapes[i % shapes.length];
+    const hue = Math.round((i * 7.2) % 360);
+    return {
+      id: "ship_" + idx,
+      num: idx,
+      price,
+      hp,
+      speed,
+      shape,
+      color: `hsl(${hue}, 86%, 56%)`,
+      arName: idx === 100 ? "إمبراطور المجرة #100" : `مركبة #${idx}`,
+      enName: idx === 100 ? "Galaxy Emperor #100" : `Ship #${idx}`,
+      arDesc: `درع ${hp}% | سرعة ${speed} | هيكل ${shape}.`,
+      enDesc: `Shield ${hp}% | Speed ${speed} | ${shape} hull.`
+    };
+  });
 
   const SKINS = Array.from({ length: 100 }, (_, i) => {
     const idx = i + 1;
@@ -373,17 +396,17 @@
       stage: "المرحلة", stageCleared: (st, bonus) => `المرحلة ${st} (+$${bonus})`,
       solo: "اللاعب", p1: "اللاعب 1", p2: "اللاعب 2", shield: "الدرع", destroyed: "مدمّر", cash2: "رصيده",
       best: "أعلى نتيجة", money: "الرصيد", shopBtn: "المتجر (B)", download: "تحميل اللعبة",
-      menuShop: "متجر الأسلحة والسكنات", shopTitle: "متجر الأسلحة والسكنات",
-      shopHint: "النيزك الصغير = $1 | الكبير = $5 | المتعرّج = $3 | المدرّع = $8",
-      tabWeapons: "الأسلحة (15)", tabSkins: "السكنات (100)",
+      menuShop: "متجر الأسلحة والمركبات والسكنات", shopTitle: "متجر الأسلحة والمركبات والسكنات",
+      shopHint: "النيزك الصغير = $1 | الكبير = $5 | المتعرّج = $3 | المدرّع = $8 (عرش الأبدية ×3)",
+      tabWeapons: "الأسلحة (15)", tabShips: "المركبات (100)", tabSkins: "السكنات (100)",
       filterAll: "الكل", filterEmb: "مطرّز", filterPlain: "غير مطرّز",
-      targetLbl: "تجهيز السكن لـ:", targetP1: "اللاعب 1 (P1)", targetP2: "اللاعب 2 (P2)",
+      targetLbl: "تجهيز لـ:", targetP1: "اللاعب 1 (P1)", targetP2: "اللاعب 2 (P2)",
       embTag: "مطرّز", plainTag: "غير مطرّز",
       close: "إغلاق", buy: "شراء", equip: "تجهيز", equipped: "مجهّز",
       equippedP1: "مجهّز (P1)", equippedP2: "مجهّز (P2)", free: "مجاني",
       t1: "حارس المجرة - فردي", t2: "حارس المجرة - لاعبان", tNet: "حارس المجرة - غرفة (حتى 4)",
-      d1: "حطّم النيازك لجمع المال واشترِ 15 سلاحاً و100 سكن (مطرّز أو غير مطرّز)!",
-      d2: "تعاونا أو تنافسا على نفس الجهاز واختارا سكن لكل لاعب!",
+      d1: "حطّم النيازك لجمع المال واشترِ 15 سلاحاً و100 مركبة و100 سكن!",
+      d2: "تعاونا أو تنافسا على نفس الجهاز واختارا مركبة وسكن لكل لاعب!",
       dNet: "غرفة خاصة حتى 4 لاعبين مع مايك صوتي مباشر؛ يحصل كل لاعب على رصيده من النيازك التي يحطّمها.",
       c1t: "التحكم (المركبة الزرقاء)", c1m: "الحركة: الأسهم أو A / D أو الفأرة", c1f: "الإطلاق: Space أو Enter أو السهم للأعلى (Shift: موجة)",
       p1t: "اللاعب 1 (الأزرق)", p1m: "الحركة: الأسهم يمين / يسار", p1f: "الإطلاق: Enter أو السهم للأعلى",
@@ -400,17 +423,17 @@
       stage: "Stage", stageCleared: (st, bonus) => `Stage ${st} (+$${bonus})`,
       solo: "Player", p1: "Player 1", p2: "Player 2", shield: "Shield", destroyed: "Destroyed", cash2: "Cash",
       best: "Best", money: "Cash", shopBtn: "Shop (B)", download: "Download Game",
-      menuShop: "Weapons & Skins Shop", shopTitle: "Weapons & Skins Shop",
-      shopHint: "Small = $1 | Large = $5 | Zigzag = $3 | Armored = $8",
-      tabWeapons: "Weapons (15)", tabSkins: "Skins (100)",
+      menuShop: "Weapons, Ships & Skins Shop", shopTitle: "Weapons, Ships & Skins Shop",
+      shopHint: "Small = $1 | Large = $5 | Zigzag = $3 | Armored = $8 (Eternity ×3)",
+      tabWeapons: "Weapons (15)", tabShips: "Ships (100)", tabSkins: "Skins (100)",
       filterAll: "All", filterEmb: "Embroidered", filterPlain: "Plain",
-      targetLbl: "Equip skin for:", targetP1: "Player 1 (P1)", targetP2: "Player 2 (P2)",
+      targetLbl: "Equip for:", targetP1: "Player 1 (P1)", targetP2: "Player 2 (P2)",
       embTag: "Embroidered", plainTag: "Plain",
       close: "Close", buy: "Buy", equip: "Equip", equipped: "Equipped",
       equippedP1: "Equipped (P1)", equippedP2: "Equipped (P2)", free: "Free",
       t1: "Galaxy Guard - Solo", t2: "Galaxy Guard - 2 Players", tNet: "Galaxy Guard - Room (Up to 4)",
-      d1: "Destroy meteors for cash and buy 15 weapons & 100 skins!",
-      d2: "Team up or compete on one device and pick skins for both players!",
+      d1: "Destroy meteors for cash and buy 15 weapons, 100 ships & 100 skins!",
+      d2: "Team up or compete on one device and pick ships & skins for both players!",
       dNet: "Private room up to 4 players with live voice mic; each earns cash from meteors they destroy.",
       c1t: "Controls (Blue Ship)", c1m: "Move: Arrows, A / D, or Mouse", c1f: "Fire: Space, Enter, or Up Arrow (Shift: Nova)",
       p1t: "Player 1 (Blue)", p1m: "Move: Left / Right Arrows", p1f: "Fire: Enter or Up Arrow",
@@ -431,16 +454,18 @@
   let owned = Storage.getList("galaxy_owned_weapons", ["basic"]); if (!owned.includes("basic")) owned.push("basic");
   let equipped = Storage.get("galaxy_equipped_weapon", "basic"); if (!owned.includes(equipped)) equipped = "basic";
 
+  let ownedShips = Storage.getList("galaxy_owned_ships", ["ship_1"]); if (!ownedShips.includes("ship_1")) ownedShips.push("ship_1");
+  let equippedShipP1 = Storage.get("galaxy_equipped_ship", "ship_1"); if (!ownedShips.includes(equippedShipP1)) equippedShipP1 = "ship_1";
+  let equippedShipP2 = Storage.get("galaxy_equipped_ship_p2", "ship_1"); if (!ownedShips.includes(equippedShipP2)) equippedShipP2 = "ship_1";
+
   let ownedSkins = Storage.getList("galaxy_owned_skins", ["skin_1", "skin_2"]);
   if (!ownedSkins.includes("skin_1")) ownedSkins.push("skin_1");
   if (!ownedSkins.includes("skin_2")) ownedSkins.push("skin_2");
-
-  let equippedSkinP1 = Storage.get("galaxy_equipped_skin", "skin_1");
-  if (!ownedSkins.includes(equippedSkinP1)) equippedSkinP1 = "skin_1";
-  let equippedSkinP2 = Storage.get("galaxy_equipped_skin_p2", "skin_2");
-  if (!ownedSkins.includes(equippedSkinP2)) equippedSkinP2 = "skin_2";
+  let equippedSkinP1 = Storage.get("galaxy_equipped_skin", "skin_1"); if (!ownedSkins.includes(equippedSkinP1)) equippedSkinP1 = "skin_1";
+  let equippedSkinP2 = Storage.get("galaxy_equipped_skin_p2", "skin_2"); if (!ownedSkins.includes(equippedSkinP2)) equippedSkinP2 = "skin_2";
 
   let netRoomCash = 0, netRoomOwnedWeapons = ["basic"], netRoomEquippedWeapon = "basic";
+  let netRoomOwnedShips = ["ship_1"], netRoomEquippedShip = "ship_1";
   let netRoomOwnedSkins = ["skin_1", "skin_2"], netRoomEquippedSkin = "skin_2", netHostCash = 0;
 
   let shopTab = "weapons", skinFilter = "all", skinTargetPlayer = 1;
@@ -450,15 +475,10 @@
 
   let stage = 1, stageScore = 0, stageTarget = 120, bannerTimer = null;
 
-  // Multi-peer room (Host + up to 3 guests = 4 max)
   let peer = null, isHost = false, connected = false;
-  let hostPeerId = null;
-  let guestConn = null;
-  let guestAssignedId = 2;
-  let hostClients = new Map(); // peerId -> { conn, playerId, input }
-  let activeCalls = [];
-  let localMicStream = null, micEnabled = false;
-  let connectTimer = null;
+  let hostPeerId = null, guestConn = null, guestAssignedId = 2;
+  let hostClients = new Map();
+  let activeCalls = [], localMicStream = null, micEnabled = false, connectTimer = null;
 
   let state = "menu", shopOpen = false;
   let players = [], bullets = [], enemies = [], particles = [], popups = [], stars = [];
@@ -478,49 +498,37 @@
   function activeCash() { return isNetGuest() ? netRoomCash : money; }
   function activeOwnedWeapons() { return isNetGuest() ? netRoomOwnedWeapons : owned; }
   function activeEquippedWeaponId() { return isNetGuest() ? netRoomEquippedWeapon : equipped; }
+  function activeOwnedShips() { return isNetGuest() ? netRoomOwnedShips : ownedShips; }
   function activeOwnedSkins() { return isNetGuest() ? netRoomOwnedSkins : ownedSkins; }
   function calcStageTarget(st) { return 120 + (st - 1) * 140; }
 
   function showStageBanner(text) {
-    stageBanner.textContent = text;
-    stageBanner.classList.add("show");
+    stageBanner.textContent = text; stageBanner.classList.add("show");
     if (bannerTimer) clearTimeout(bannerTimer);
     bannerTimer = setTimeout(() => stageBanner.classList.remove("show"), 1800);
   }
 
   function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    stars = Array.from({ length: 110 }, () => ({
-      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-      s: Math.random() * 2.2 + 0.7, a: Math.random() * 0.65 + 0.3
-    }));
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    stars = Array.from({ length: 110 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, s: Math.random() * 2.2 + 0.7, a: Math.random() * 0.65 + 0.3 }));
   }
-  window.addEventListener("resize", resizeCanvas);
-  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas); resizeCanvas();
 
   let audioCtx = null;
   function playSound(freq, type, dur, vol = 0.06) {
     if (muted) return;
     try {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        audioCtx = new Ctx();
-      }
+      if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; audioCtx = new Ctx(); }
       if (audioCtx.state === "suspended") audioCtx.resume();
       const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(45, audioCtx.currentTime + dur);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + dur);
+      osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(45, audioCtx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + dur);
     } catch (_) {}
   }
 
   const getWeaponById = (id) => WEAPONS.find((w) => w.id === id) || WEAPONS[0];
+  const getShip = (id) => SHIPS.find((s) => s.id === id) || SHIPS[0];
   const getSkin = (id) => SKINS.find((s) => s.id === id) || SKINS[0];
   const getBest = () => (mode === "1p" ? best1P : best2P);
 
@@ -528,6 +536,9 @@
     Storage.set("galaxy_money", money);
     Storage.set("galaxy_owned_weapons", JSON.stringify(owned));
     Storage.set("galaxy_equipped_weapon", equipped);
+    Storage.set("galaxy_owned_ships", JSON.stringify(ownedShips));
+    Storage.set("galaxy_equipped_ship", equippedShipP1);
+    Storage.set("galaxy_equipped_ship_p2", equippedShipP2);
     Storage.set("galaxy_owned_skins", JSON.stringify(ownedSkins));
     Storage.set("galaxy_equipped_skin", equippedSkinP1);
     Storage.set("galaxy_equipped_skin_p2", equippedSkinP2);
@@ -537,16 +548,33 @@
     if (guestConn && guestConn.open) {
       guestConn.send({
         type: "guest_loadout",
-        data: { cash: netRoomCash, skinId: netRoomEquippedSkin, weaponId: netRoomEquippedWeapon, ownedWeapons: netRoomOwnedWeapons, ownedSkins: netRoomOwnedSkins }
+        data: {
+          cash: netRoomCash, skinId: netRoomEquippedSkin, shipId: netRoomEquippedShip,
+          weaponId: netRoomEquippedWeapon, ownedWeapons: netRoomOwnedWeapons, ownedShips: netRoomOwnedShips, ownedSkins: netRoomOwnedSkins
+        }
       });
+    }
+  }
+
+  function applyShipToPlayer(playerNum, shipId) {
+    const sh = getShip(shipId);
+    if (isNetGuest()) {
+      netRoomEquippedShip = sh.id; sendGuestLoadout();
+    } else if (playerNum === 1) {
+      equippedShipP1 = sh.id;
+      if (players[0]) { players[0].shipId = sh.id; players[0].speed = sh.speed; players[0].hp = Math.max(players[0].hp, sh.hp); }
+      if (isNetHostRoom()) broadcastNet();
+    } else {
+      equippedShipP2 = sh.id;
+      if (players[1]) { players[1].shipId = sh.id; players[1].speed = sh.speed; players[1].hp = Math.max(players[1].hp, sh.hp); }
+      if (isNetHostRoom()) broadcastNet();
     }
   }
 
   function applySkinToPlayer(playerNum, skinId) {
     const sk = getSkin(skinId);
     if (isNetGuest()) {
-      netRoomEquippedSkin = sk.id;
-      sendGuestLoadout();
+      netRoomEquippedSkin = sk.id; sendGuestLoadout();
     } else if (playerNum === 1) {
       equippedSkinP1 = sk.id;
       if (players[0]) { players[0].color = sk.color; players[0].skinId = sk.id; }
@@ -581,23 +609,15 @@
   function updateHUD() {
     const t = I18N[lang];
     const shownCash = activeCash();
-    byId("money").textContent = shownCash;
-    byId("shopMoney").textContent = shownCash;
-    byId("best").textContent = getBest();
+    byId("money").textContent = shownCash; byId("shopMoney").textContent = shownCash; byId("best").textContent = getBest();
     byId("hudStage").style.display = playStyle === "levels" ? "block" : "none";
-    byId("lblStage").textContent = t.stage;
-    byId("stageVal").textContent = stage;
-    byId("stageProg").textContent = `${stageScore}/${stageTarget}`;
+    byId("lblStage").textContent = t.stage; byId("stageVal").textContent = stage; byId("stageProg").textContent = `${stageScore}/${stageTarget}`;
 
     const myPlayer = isNetGuest() ? players.find((p) => p.id === guestAssignedId) : players[0];
-    if (myPlayer) {
-      byId("s1").textContent = myPlayer.score;
-      byId("hp1").textContent = myPlayer.alive ? myPlayer.hp + "%" : t.destroyed;
-    }
+    if (myPlayer) { byId("s1").textContent = myPlayer.score; byId("hp1").textContent = myPlayer.alive ? myPlayer.hp + "%" : t.destroyed; }
     const otherPlayer = isNetGuest() ? players[0] : players[1];
     if (otherPlayer) {
-      byId("s2").textContent = otherPlayer.score;
-      byId("hp2").textContent = otherPlayer.alive ? otherPlayer.hp + "%" : t.destroyed;
+      byId("s2").textContent = otherPlayer.score; byId("hp2").textContent = otherPlayer.alive ? otherPlayer.hp + "%" : t.destroyed;
       const p2Cash = isNetHostRoom() ? (Array.from(hostClients.values())[0]?.input?.cash || 0) : (isNetGuest() ? netHostCash : 0);
       byId("lblCash2").style.display = mode === "net" && connected ? "inline" : "none";
       byId("cash2").style.display = mode === "net" && connected ? "inline" : "none";
@@ -606,8 +626,7 @@
 
     const count = roomPlayerCount();
     byId("netBadge").textContent = connected ? (isHost ? "Host" : `P${guestAssignedId}`) : "غير متصل";
-    byId("roomCountBadge").textContent = `${count}/${MAX_ROOM_PLAYERS}`;
-    byId("roomPlayersCount").textContent = `${count}/${MAX_ROOM_PLAYERS}`;
+    byId("roomCountBadge").textContent = `${count}/${MAX_ROOM_PLAYERS}`; byId("roomPlayersCount").textContent = `${count}/${MAX_ROOM_PLAYERS}`;
     byId("micBtn").style.display = mode === "net" ? "inline-block" : "none";
     byId("micBtn").classList.toggle("mic-on", micEnabled);
     byId("micBtn").textContent = micEnabled ? "🎤 مايك مفعل" : "🎤 مايك";
@@ -616,16 +635,15 @@
 
   function renderShop() {
     const t = I18N[lang];
-    byId("shopTitle").textContent = t.shopTitle;
-    byId("shopHint").textContent = t.shopHint;
-    byId("shopMoneyLbl").textContent = t.money;
-    byId("closeShopBtn").textContent = t.close;
+    byId("shopTitle").textContent = t.shopTitle; byId("shopHint").textContent = t.shopHint;
+    byId("shopMoneyLbl").textContent = t.money; byId("closeShopBtn").textContent = t.close;
 
-    const cashNow = activeCash(), ownedW = activeOwnedWeapons(), eqW = activeEquippedWeaponId(), ownedS = activeOwnedSkins();
+    const cashNow = activeCash(), ownedW = activeOwnedWeapons(), eqW = activeEquippedWeaponId(), ownedSh = activeOwnedShips(), ownedS = activeOwnedSkins();
     byId("shopMoney").textContent = cashNow;
 
-    byId("tabWeaponsBtn").textContent = t.tabWeapons; byId("tabSkinsBtn").textContent = t.tabSkins;
+    byId("tabWeaponsBtn").textContent = t.tabWeapons; byId("tabShipsBtn").textContent = t.tabShips; byId("tabSkinsBtn").textContent = t.tabSkins;
     byId("tabWeaponsBtn").classList.toggle("active-tab", shopTab === "weapons");
+    byId("tabShipsBtn").classList.toggle("active-tab", shopTab === "ships");
     byId("tabSkinsBtn").classList.toggle("active-tab", shopTab === "skins");
 
     const filtersEl = byId("skinFilters");
@@ -636,7 +654,7 @@
     byId("filterPlainBtn").classList.toggle("active-tab", skinFilter === "plain");
 
     const targetBar = byId("playerTargetBar");
-    targetBar.classList.toggle("open", shopTab === "skins" && !isNetGuest() && mode === "2p");
+    targetBar.classList.toggle("open", (shopTab === "skins" || shopTab === "ships") && !isNetGuest() && mode === "2p");
     byId("targetPlayerLbl").textContent = t.targetLbl;
     byId("targetP1Btn").textContent = t.targetP1; byId("targetP2Btn").textContent = t.targetP2;
     byId("targetP1Btn").classList.toggle("active-tab", skinTargetPlayer === 1);
@@ -665,6 +683,38 @@
           }
           if (isOwned) { equipped = w.id; saveEconomy(); renderShop(); }
           else if (money >= w.price) { money -= w.price; owned.push(w.id); equipped = w.id; saveEconomy(); updateHUD(); renderShop(); }
+        });
+        bottom.append(pr, btn); card.append(top, bottom); shopGrid.appendChild(card);
+      });
+      return;
+    }
+
+    if (shopTab === "ships") {
+      const targetPlayerNum = isNetGuest() ? 1 : skinTargetPlayer;
+      const targetEqShip = isNetGuest() ? netRoomEquippedShip : (targetPlayerNum === 1 ? equippedShipP1 : equippedShipP2);
+      SHIPS.forEach((sh) => {
+        const isOwned = ownedSh.includes(sh.id), isEq = targetEqShip === sh.id;
+        const card = document.createElement("div"); card.className = "w-card" + (isEq ? " equipped" : "");
+        const top = document.createElement("div");
+        const sw = document.createElement("div"); sw.className = "skin-swatch";
+        sw.style.background = `linear-gradient(135deg, ${sh.color}, #0f172a)`;
+        const n = document.createElement("div"); n.className = "w-name"; n.textContent = lang === "ar" ? sh.arName : sh.enName;
+        const d = document.createElement("div"); d.className = "w-desc"; d.textContent = lang === "ar" ? sh.arDesc : sh.enDesc;
+        top.append(sw, n, d);
+        const bottom = document.createElement("div");
+        const pr = document.createElement("div"); pr.className = "w-price"; pr.textContent = sh.price === 0 ? t.free : `$${sh.price}`;
+        const btn = document.createElement("button"); btn.type = "button";
+        if (isEq) { btn.className = "w-btn active"; btn.disabled = true; btn.textContent = t.equipped; }
+        else if (isOwned) { btn.className = "w-btn equip"; btn.textContent = t.equip; }
+        else { btn.className = "w-btn"; btn.disabled = cashNow < sh.price; btn.textContent = t.buy; }
+        btn.addEventListener("click", () => {
+          if (isNetGuest()) {
+            if (isOwned) netRoomEquippedShip = sh.id;
+            else if (netRoomCash >= sh.price) { netRoomCash -= sh.price; netRoomOwnedShips.push(sh.id); netRoomEquippedShip = sh.id; }
+            sendGuestLoadout(); updateHUD(); renderShop(); return;
+          }
+          if (isOwned) { applyShipToPlayer(targetPlayerNum, sh.id); saveEconomy(); renderShop(); }
+          else if (money >= sh.price) { money -= sh.price; ownedShips.push(sh.id); applyShipToPlayer(targetPlayerNum, sh.id); saveEconomy(); updateHUD(); renderShop(); }
         });
         bottom.append(pr, btn); card.append(top, bottom); shopGrid.appendChild(card);
       });
@@ -721,17 +771,12 @@
     byId("downloadBtn").textContent = t.download; byId("menuShopBtn").textContent = t.menuShop;
     byId("muteBtn").textContent = muted ? "🔇" : "🔊";
     byId("mode1Btn").textContent = t.mode1; byId("mode2Btn").textContent = t.mode2; byId("modeNetBtn").textContent = t.modeNet;
-    byId("mode1Btn").classList.toggle("active", mode === "1p");
-    byId("mode2Btn").classList.toggle("active", mode === "2p");
-    byId("modeNetBtn").classList.toggle("active", mode === "net");
+    byId("mode1Btn").classList.toggle("active", mode === "1p"); byId("mode2Btn").classList.toggle("active", mode === "2p"); byId("modeNetBtn").classList.toggle("active", mode === "net");
     byId("playEndlessBtn").textContent = t.playEndless; byId("playLevelsBtn").textContent = t.playLevels;
-    byId("playEndlessBtn").classList.toggle("active", playStyle === "endless");
-    byId("playLevelsBtn").classList.toggle("active", playStyle === "levels");
-    byId("netBox").classList.toggle("open", mode === "net");
-    byId("hudNet").style.display = mode === "net" ? "block" : "none";
+    byId("playEndlessBtn").classList.toggle("active", playStyle === "endless"); byId("playLevelsBtn").classList.toggle("active", playStyle === "levels");
+    byId("netBox").classList.toggle("open", mode === "net"); byId("hudNet").style.display = mode === "net" ? "block" : "none";
     const showP2 = mode === "2p" || (mode === "net" && connected);
-    byId("hudP2").style.display = showP2 ? "block" : "none";
-    byId("card2").style.display = mode === "2p" ? "block" : "none";
+    byId("hudP2").style.display = showP2 ? "block" : "none"; byId("card2").style.display = mode === "2p" ? "block" : "none";
     byId("lblP1").textContent = mode === "1p" ? t.solo : (isNetGuest() ? `P${guestAssignedId}` : t.p1);
     byId("lblP2").textContent = isNetGuest() ? t.p1 : t.p2;
     byId("lblHp1").textContent = t.shield; byId("lblHp2").textContent = t.shield; byId("lblCash2").textContent = t.cash2;
@@ -748,7 +793,7 @@
       byId("title").textContent = mode === "1p" ? t.t1 : mode === "2p" ? t.t2 : t.tNet;
       byId("desc").textContent = mode === "1p" ? t.d1 : mode === "2p" ? t.d2 : t.dNet;
       byId("startBtn").textContent = t.start;
-      byId("hp1").textContent = mode === "1p" ? "120%" : "100%"; byId("hp2").textContent = "100%";
+      byId("hp1").textContent = getShip(equippedShipP1).hp + "%"; byId("hp2").textContent = getShip(equippedShipP2).hp + "%";
     } else if (state === "gameover" && players.length) {
       if (mode === "1p") {
         byId("title").textContent = t.over;
@@ -768,18 +813,14 @@
   function switchPlayStyle(ps) { playStyle = ps; Storage.set("galaxy_play_style", ps); if (state === "gameover") state = "menu"; applyUI(); }
 
   byId("menuBtn").addEventListener("click", () => { toggleShop(false); state = "menu"; overlay.classList.remove("hidden"); applyUI(); });
-  byId("mode1Btn").addEventListener("click", () => switchMode("1p"));
-  byId("mode2Btn").addEventListener("click", () => switchMode("2p"));
-  byId("modeNetBtn").addEventListener("click", () => switchMode("net"));
-  byId("playEndlessBtn").addEventListener("click", () => switchPlayStyle("endless"));
-  byId("playLevelsBtn").addEventListener("click", () => switchPlayStyle("levels"));
+  byId("mode1Btn").addEventListener("click", () => switchMode("1p")); byId("mode2Btn").addEventListener("click", () => switchMode("2p")); byId("modeNetBtn").addEventListener("click", () => switchMode("net"));
+  byId("playEndlessBtn").addEventListener("click", () => switchPlayStyle("endless")); byId("playLevelsBtn").addEventListener("click", () => switchPlayStyle("levels"));
   byId("langBtn").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; Storage.set("galaxy_lang", lang); applyUI(); });
   byId("muteBtn").addEventListener("click", () => { muted = !muted; Storage.set("galaxy_muted", muted ? "1" : "0"); applyUI(); });
   byId("downloadBtn").addEventListener("click", downloadGameFile);
-  byId("shopBtn").addEventListener("click", () => toggleShop(!shopOpen));
-  byId("menuShopBtn").addEventListener("click", () => toggleShop(true));
-  byId("closeShopBtn").addEventListener("click", () => toggleShop(false));
+  byId("shopBtn").addEventListener("click", () => toggleShop(!shopOpen)); byId("menuShopBtn").addEventListener("click", () => toggleShop(true)); byId("closeShopBtn").addEventListener("click", () => toggleShop(false));
   byId("tabWeaponsBtn").addEventListener("click", () => { shopTab = "weapons"; renderShop(); });
+  byId("tabShipsBtn").addEventListener("click", () => { shopTab = "ships"; renderShop(); });
   byId("tabSkinsBtn").addEventListener("click", () => { shopTab = "skins"; renderShop(); });
   byId("filterAllBtn").addEventListener("click", () => { skinFilter = "all"; renderShop(); });
   byId("filterEmbBtn").addEventListener("click", () => { skinFilter = "embroidered"; renderShop(); });
@@ -787,16 +828,11 @@
   byId("targetP1Btn").addEventListener("click", () => { skinTargetPlayer = 1; renderShop(); });
   byId("targetP2Btn").addEventListener("click", () => { skinTargetPlayer = 2; renderShop(); });
   shopModal.addEventListener("click", (e) => { if (e.target === shopModal) toggleShop(false); });
-  byId("startBtn").addEventListener("click", () => {
-    if (isNetGuest() && guestConn) { guestConn.send({ type: "restart" }); return; }
-    startGame();
-  });
+  byId("startBtn").addEventListener("click", () => { if (isNetGuest() && guestConn) { guestConn.send({ type: "restart" }); return; } startGame(); });
 
   window.addEventListener("keydown", (e) => {
     if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
-    keys[e.code] = true;
-    if (e.code === "KeyB") toggleShop(!shopOpen);
-    if (e.code === "Escape" && shopOpen) toggleShop(false);
+    keys[e.code] = true; if (e.code === "KeyB") toggleShop(!shopOpen); if (e.code === "Escape" && shopOpen) toggleShop(false);
   });
   window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
@@ -810,12 +846,13 @@
   window.addEventListener("pointermove", (e) => { if (pointerDown) pointerX = e.clientX; });
   window.addEventListener("pointerup", () => { pointerDown = false; pointerX = null; });
 
-  function makePlayerObj(id, slotIdx, totalSlots, skinId, hp = 100) {
+  function makePlayerObj(id, slotIdx, totalSlots, skinId, shipId) {
     const sk = getSkin(skinId || "skin_1");
+    const sh = getShip(shipId || "ship_1");
     const frac = (slotIdx + 1) / (totalSlots + 1);
     return {
-      id, x: canvas.width * frac, y: canvas.height - 88, r: 22, hp, score: 0, speed: 495,
-      color: sk.color, skinId: sk.id, alive: true, lastShot: 0, lastNova: 0, invuln: 0
+      id, x: canvas.width * frac, y: canvas.height - 88, r: 22, hp: sh.hp, score: 0, speed: sh.speed,
+      color: sk.color, skinId: sk.id, shipId: sh.id, alive: true, lastShot: 0, lastNova: 0, invuln: 0
     };
   }
 
@@ -825,14 +862,14 @@
     const prevMap = new Map(players.map((p) => [p.id, p]));
     const next = [];
     const p1Prev = prevMap.get(1);
-    const p1Obj = makePlayerObj(1, 0, total, equippedSkinP1, p1Prev ? p1Prev.hp : 120);
-    if (p1Prev) { p1Obj.score = p1Prev.score; p1Obj.alive = p1Prev.alive; p1Obj.x = Math.min(canvas.width - 22, Math.max(22, p1Prev.x)); }
+    const p1Obj = makePlayerObj(1, 0, total, equippedSkinP1, equippedShipP1);
+    if (p1Prev) { p1Obj.score = p1Prev.score; p1Obj.hp = p1Prev.hp; p1Obj.alive = p1Prev.alive; p1Obj.x = Math.min(canvas.width - 22, Math.max(22, p1Prev.x)); }
     next.push(p1Obj);
 
     clients.forEach((cl, idx) => {
       const prev = prevMap.get(cl.playerId);
-      const obj = makePlayerObj(cl.playerId, idx + 1, total, cl.input.skinId || `skin_${cl.playerId}`, prev ? prev.hp : 100);
-      if (prev) { obj.score = prev.score; obj.alive = prev.alive; obj.x = Math.min(canvas.width - 22, Math.max(22, prev.x)); }
+      const obj = makePlayerObj(cl.playerId, idx + 1, total, cl.input.skinId || `skin_${cl.playerId}`, cl.input.shipId || "ship_1");
+      if (prev) { obj.score = prev.score; obj.hp = prev.hp; obj.alive = prev.alive; obj.x = Math.min(canvas.width - 22, Math.max(22, prev.x)); }
       next.push(obj);
     });
     players = next;
@@ -842,15 +879,12 @@
     toggleShop(false);
     stage = 1; stageScore = 0; stageTarget = calcStageTarget(1);
     if (mode === "2p") {
-      players = [
-        makePlayerObj(1, 1, 2, equippedSkinP1, 100),
-        makePlayerObj(2, 0, 2, equippedSkinP2, 100)
-      ];
+      players = [makePlayerObj(1, 1, 2, equippedSkinP1, equippedShipP1), makePlayerObj(2, 0, 2, equippedSkinP2, equippedShipP2)];
     } else if (isNetHostRoom()) {
       hostClients.forEach((cl) => { cl.input.cash = 0; });
       rebuildNetPlayers();
     } else {
-      players = [makePlayerObj(1, 0, 1, equippedSkinP1, 120)];
+      players = [makePlayerObj(1, 0, 1, equippedSkinP1, equippedShipP1)];
     }
     bullets = []; enemies = []; particles = []; popups = []; spawnAcc = 0;
     state = "play"; overlay.classList.add("hidden"); applyUI();
@@ -860,7 +894,8 @@
 
   function shoot(p, weaponOverrideId, mobileShooter) {
     if (!p.alive || shopOpen) return;
-    const w = getWeaponById(weaponOverrideId || equipped), now = performance.now();
+    const wId = weaponOverrideId || equipped;
+    const w = getWeaponById(wId), now = performance.now();
     if (now - p.lastShot < w.cooldown) return;
     p.lastShot = now;
     const color = w.color || p.color, y0 = p.y - 26;
@@ -874,14 +909,14 @@
       for (let i = 0; i < count; i++) {
         const t = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
         const a = t * effectiveSpread;
-        bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * speed, vy: -Math.cos(a) * speed, traveled: 0, maxRange, dmg, pierce, hitIds: new Set(), owner: p.id, color });
+        bullets.push({ x: p.x, y: y0, vx: Math.sin(a) * speed, vy: -Math.cos(a) * speed, traveled: 0, maxRange, dmg, pierce, hitIds: new Set(), owner: p.id, weaponId: w.id, color });
       }
     };
 
     if (w.id === "basic") fireFan(1, 0, 820, 1, false);
     else if (w.id === "triple") fireFan(3, 0.18, 820, 1, false);
-    else if (w.id === "twin") [-10, 10].forEach((dx) => bullets.push({ x: p.x + dx * spreadScale, y: y0, vx: 0, vy: -940, traveled: 0, maxRange, dmg: 1.2, pierce: false, hitIds: new Set(), owner: p.id, color }));
-    else if (w.id === "fire") [-6, 6].forEach((dx) => bullets.push({ x: p.x + dx * spreadScale, y: y0, vx: 0, vy: -880, traveled: 0, maxRange, dmg: 2, pierce: false, hitIds: new Set(), owner: p.id, color }));
+    else if (w.id === "twin") [-10, 10].forEach((dx) => bullets.push({ x: p.x + dx * spreadScale, y: y0, vx: 0, vy: -940, traveled: 0, maxRange, dmg: 1.2, pierce: false, hitIds: new Set(), owner: p.id, weaponId: w.id, color }));
+    else if (w.id === "fire") [-6, 6].forEach((dx) => bullets.push({ x: p.x + dx * spreadScale, y: y0, vx: 0, vy: -880, traveled: 0, maxRange, dmg: 2, pierce: false, hitIds: new Set(), owner: p.id, weaponId: w.id, color }));
     else if (w.id === "scatter") fireFan(4, 0.30, 830, 1.2, false);
     else if (w.id === "pierce") fireFan(1, 0, 1050, 2, true);
     else if (w.id === "rail") fireFan(1, 0, 1180, 3, true);
@@ -899,14 +934,12 @@
 
   function triggerNova(p, mobileShooter) {
     if (!p.alive || shopOpen) return;
-    const now = performance.now();
-    if (now - p.lastNova < 1800) return;
-    p.lastNova = now;
+    const now = performance.now(); if (now - p.lastNova < 1800) return; p.lastNova = now;
     const mobile = typeof mobileShooter === "boolean" ? mobileShooter : isMobileDevice();
     const maxRange = mobile ? Math.min(canvas.width, canvas.height) * 0.34 : Infinity;
     for (let i = 0; i < 8; i++) {
       const ang = (Math.PI * 2 / 8) * i;
-      bullets.push({ x: p.x, y: p.y, vx: Math.cos(ang) * 560, vy: Math.sin(ang) * 560, traveled: 0, maxRange, dmg: 1.5, pierce: true, hitIds: new Set(), owner: p.id, color: "#facc15" });
+      bullets.push({ x: p.x, y: p.y, vx: Math.cos(ang) * 560, vy: Math.sin(ang) * 560, traveled: 0, maxRange, dmg: 1.5, pierce: true, hitIds: new Set(), owner: p.id, weaponId: "nova", color: "#facc15" });
     }
     playSound(520, "triangle", 0.22, 0.07);
   }
@@ -943,9 +976,8 @@
     const payload = {
       type: "snapshot",
       data: {
-        state, playStyle, stage, stageScore, stageTarget, best: best2P,
-        p1Cash: money, cashById,
-        players: players.map((p) => ({ id: p.id, x: p.x / canvas.width, y: p.y / canvas.height, r: p.r, hp: p.hp, score: p.score, color: p.color, skinId: p.skinId, alive: p.alive })),
+        state, playStyle, stage, stageScore, stageTarget, best: best2P, p1Cash: money, cashById,
+        players: players.map((p) => ({ id: p.id, x: p.x / canvas.width, y: p.y / canvas.height, r: p.r, hp: p.hp, score: p.score, color: p.color, skinId: p.skinId, shipId: p.shipId, alive: p.alive })),
         enemies: enemies.map((e) => ({ x: e.x / canvas.width, y: e.y / canvas.height, r: e.r, kind: e.kind, rot: e.rot })),
         bullets: bullets.map((b) => ({ x: b.x / canvas.width, y: b.y / canvas.height, color: b.color, pierce: b.pierce }))
       }
@@ -992,9 +1024,7 @@
         if (keys["ArrowLeft"] || keys["KeyA"]) p1.x -= p1.speed * dt;
         if (keys["ArrowRight"] || keys["KeyD"]) p1.x += p1.speed * dt;
         if (pointerDown && pointerX !== null) {
-          const d = pointerX - p1.x;
-          p1.x += Math.sign(d) * Math.min(Math.abs(d), p1.speed * dt);
-          shoot(p1);
+          const d = pointerX - p1.x; p1.x += Math.sign(d) * Math.min(Math.abs(d), p1.speed * dt); shoot(p1);
         }
         if (keys["Space"] || keys["Enter"] || keys["ArrowUp"] || keys["KeyW"]) shoot(p1);
         if (keys["ShiftLeft"] || keys["ShiftRight"]) triggerNova(p1);
@@ -1004,8 +1034,7 @@
         hostClients.forEach((cl) => {
           const pl = players.find((x) => x.id === cl.playerId);
           if (!pl || !pl.alive) return;
-          pl.x += cl.input.dx * pl.speed * dt;
-          pl.x = Math.max(pl.r, Math.min(canvas.width - pl.r, pl.x));
+          pl.x += cl.input.dx * pl.speed * dt; pl.x = Math.max(pl.r, Math.min(canvas.width - pl.r, pl.x));
           if (cl.input.fire) shoot(pl, cl.input.weaponId, cl.input.isMobile);
           if (cl.input.nova) triggerNova(pl, cl.input.isMobile);
         });
@@ -1015,8 +1044,7 @@
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
       const stepX = b.vx * dt, stepY = b.vy * dt;
-      b.x += stepX; b.y += stepY;
-      b.traveled = (b.traveled || 0) + Math.hypot(stepX, stepY);
+      b.x += stepX; b.y += stepY; b.traveled = (b.traveled || 0) + Math.hypot(stepX, stepY);
       if (b.traveled > (b.maxRange || Infinity) || b.y < -35 || b.y > canvas.height + 35 || b.x < -35 || b.x > canvas.width + 35) bullets.splice(i, 1);
     }
 
@@ -1038,15 +1066,13 @@
             playSound(e.kind === "armored" ? 85 : e.kind === "large" ? 115 : 165, "square", 0.2, 0.06);
             if (e.kind === "splitter") spawnMiniShards(e);
 
+            const payout = b.weaponId === "eternity" ? e.reward * 3 : e.reward;
             if (isNetHostRoom()) {
-              if (b.owner === 1) { money += e.reward; saveEconomy(); }
-              else {
-                const cl = Array.from(hostClients.values()).find((x) => x.playerId === b.owner);
-                if (cl) cl.input.cash = (cl.input.cash || 0) + e.reward;
-              }
-            } else { money += e.reward; saveEconomy(); }
+              if (b.owner === 1) { money += payout; saveEconomy(); }
+              else { const cl = Array.from(hostClients.values()).find((x) => x.playerId === b.owner); if (cl) cl.input.cash = (cl.input.cash || 0) + payout; }
+            } else { money += payout; saveEconomy(); }
 
-            popups.push({ x: e.x, y: e.y, text: `+$${e.reward}`, life: 1 });
+            popups.push({ x: e.x, y: e.y, text: `+$${payout}`, life: 1 });
             enemies.splice(i, 1);
             const sh = players.find((pl) => pl.id === b.owner);
             if (sh) { sh.score += e.pts; saveBest(sh.score); }
@@ -1088,16 +1114,30 @@
   function drawShip(p) {
     if (!p.alive) return;
     const sk = getSkin(p.skinId);
+    const sh = getShip(p.shipId);
     const baseColor = p.skinId ? sk.color : p.color;
     const blink = performance.now() < p.invuln && Math.floor(performance.now() / 90) % 2 === 0;
     ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = blink ? 0.4 : 1;
+
     ctx.fillStyle = "#f97316";
     ctx.beginPath(); ctx.moveTo(-7, 16); ctx.lineTo(0, 26 + Math.random() * 8); ctx.lineTo(7, 16); ctx.closePath(); ctx.fill();
-    const grad = ctx.createLinearGradient(0, -26, 0, 20);
+
+    const grad = ctx.createLinearGradient(0, -28, 0, 22);
     grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.35, baseColor); grad.addColorStop(1, "#0f172a");
-    ctx.shadowColor = baseColor; ctx.shadowBlur = 14; ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(22, 20); ctx.lineTo(0, 12); ctx.lineTo(-22, 20); ctx.closePath(); ctx.fill();
-    ctx.shadowBlur = 0;
+    ctx.shadowColor = sh.color || baseColor; ctx.shadowBlur = 15; ctx.fillStyle = grad;
+
+    ctx.beginPath();
+    if (sh.shape === "wing") {
+      ctx.moveTo(0, -28); ctx.lineTo(28, 12); ctx.lineTo(12, 22); ctx.lineTo(0, 12); ctx.lineTo(-12, 22); ctx.lineTo(-28, 12);
+    } else if (sh.shape === "nova") {
+      ctx.moveTo(0, -30); ctx.lineTo(15, -4); ctx.lineTo(26, 18); ctx.lineTo(0, 10); ctx.lineTo(-26, 18); ctx.lineTo(-15, -4);
+    } else if (sh.shape === "dread") {
+      ctx.moveTo(0, -28); ctx.lineTo(24, -8); ctx.lineTo(26, 20); ctx.lineTo(-26, 20); ctx.lineTo(-24, -8);
+    } else {
+      ctx.moveTo(0, -26); ctx.lineTo(22, 20); ctx.lineTo(0, 12); ctx.lineTo(-22, 20);
+    }
+    ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+
     if (sk.embroidered) {
       ctx.strokeStyle = sk.accent; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
       ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(14, 13); ctx.lineTo(0, 7); ctx.lineTo(-14, 13); ctx.closePath(); ctx.stroke();
@@ -1149,229 +1189,148 @@
     call.on("stream", (remoteStream) => {
       const id = "aud_" + call.peer;
       let el = document.getElementById(id);
-      if (!el) {
-        el = document.createElement("audio");
-        el.id = id; el.autoplay = true; el.playsInline = true;
-        audioSink.appendChild(el);
-      }
+      if (!el) { el = document.createElement("audio"); el.id = id; el.autoplay = true; el.playsInline = true; audioSink.appendChild(el); }
       el.srcObject = remoteStream;
     });
   }
-
   function callPeerWithMic(targetPeerId) {
     if (!peer || !localMicStream || !targetPeerId) return;
-    try {
-      const call = peer.call(targetPeerId, localMicStream);
-      if (call) { activeCalls.push(call); attachRemoteAudio(call); }
-    } catch (_) {}
+    try { const call = peer.call(targetPeerId, localMicStream); if (call) { activeCalls.push(call); attachRemoteAudio(call); } } catch (_) {}
   }
-
   async function toggleMic() {
     if (micEnabled) {
       if (localMicStream) { localMicStream.getTracks().forEach((tr) => tr.stop()); localMicStream = null; }
-      activeCalls.forEach((c) => { try { c.close(); } catch (_) {} });
-      activeCalls = [];
-      micEnabled = false;
-      byId("netStatus").textContent = "تم إيقاف المايك.";
-      updateHUD();
-      return;
+      activeCalls.forEach((c) => { try { c.close(); } catch (_) {} }); activeCalls = []; micEnabled = false;
+      byId("netStatus").textContent = "تم إيقاف المايك."; updateHUD(); return;
     }
     try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        byId("netStatus").textContent = "المتصفح لا يدعم المايك.";
-        return;
-      }
-      localMicStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-      micEnabled = true;
-      if (isHost) {
-        hostClients.forEach((_, pid) => callPeerWithMic(pid));
-      } else if (hostPeerId) {
-        callPeerWithMic(hostPeerId);
-      }
-      byId("netStatus").textContent = "المايك مفعل في الغرفة.";
-      updateHUD();
-    } catch (_) {
-      byId("netStatus").textContent = "تعذر الوصول للمايك — تحقق من الإذن.";
-    }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { byId("netStatus").textContent = "المتصفح لا يدعم المايك."; return; }
+      localMicStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); micEnabled = true;
+      if (isHost) hostClients.forEach((_, pid) => callPeerWithMic(pid));
+      else if (hostPeerId) callPeerWithMic(hostPeerId);
+      byId("netStatus").textContent = "المايك مفعل في الغرفة."; updateHUD();
+    } catch (_) { byId("netStatus").textContent = "تعذر الوصول للمايك — تحقق من الإذن."; }
   }
 
   function resetNetSession(msg) {
     if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
     if (localMicStream) { localMicStream.getTracks().forEach((tr) => tr.stop()); localMicStream = null; }
-    activeCalls.forEach((c) => { try { c.close(); } catch (_) {} });
-    activeCalls = []; micEnabled = false; audioSink.innerHTML = "";
-    hostClients.forEach((cl) => { try { cl.conn.close(); } catch (_) {} });
-    hostClients.clear();
-    try { if (guestConn) guestConn.close(); } catch (_) {}
-    try { if (peer) peer.destroy(); } catch (_) {}
+    activeCalls.forEach((c) => { try { c.close(); } catch (_) {} }); activeCalls = []; micEnabled = false; audioSink.innerHTML = "";
+    hostClients.forEach((cl) => { try { cl.conn.close(); } catch (_) {} }); hostClients.clear();
+    try { if (guestConn) guestConn.close(); } catch (_) {} try { if (peer) peer.destroy(); } catch (_) {}
     guestConn = null; peer = null; isHost = false; connected = false; hostPeerId = null; guestAssignedId = 2;
     netRoomCash = 0; netRoomOwnedWeapons = ["basic"]; netRoomEquippedWeapon = "basic";
+    netRoomOwnedShips = ["ship_1"]; netRoomEquippedShip = "ship_1";
     netRoomOwnedSkins = ["skin_1", "skin_2"]; netRoomEquippedSkin = equippedSkinP2; netHostCash = 0;
     byId("roomCode").textContent = "—"; byId("copyCodeBtn").disabled = true; byId("leaveRoomBtn").disabled = true;
-    if (msg) byId("netStatus").textContent = msg;
-    applyUI();
+    if (msg) byId("netStatus").textContent = msg; applyUI();
   }
 
   function bindPeerAudioIncoming() {
     if (!peer) return;
-    peer.on("call", (call) => {
-      try {
-        call.answer(localMicStream || undefined);
-        activeCalls.push(call);
-        attachRemoteAudio(call);
-      } catch (_) {}
-    });
+    peer.on("call", (call) => { try { call.answer(localMicStream || undefined); activeCalls.push(call); attachRemoteAudio(call); } catch (_) {} });
   }
 
   function setupHostClient(c) {
-    if (hostClients.size >= MAX_GUESTS) {
-      try { c.send({ type: "room_full" }); } catch (_) {}
-      c.close();
-      return;
-    }
+    if (hostClients.size >= MAX_GUESTS) { try { c.send({ type: "room_full" }); } catch (_) {} c.close(); return; }
     const usedIds = new Set([1, ...Array.from(hostClients.values()).map((x) => x.playerId)]);
-    let assignedId = 2;
-    while (usedIds.has(assignedId) && assignedId <= MAX_ROOM_PLAYERS) assignedId++;
-    const clientEntry = {
-      conn: c, playerId: assignedId,
-      input: { dx: 0, fire: false, nova: false, isMobile: false, skinId: `skin_${assignedId}`, weaponId: "basic", cash: 0 }
-    };
-    hostClients.set(c.peer, clientEntry);
-    connected = true;
-    byId("leaveRoomBtn").disabled = false;
+    let assignedId = 2; while (usedIds.has(assignedId) && assignedId <= MAX_ROOM_PLAYERS) assignedId++;
+    const clientEntry = { conn: c, playerId: assignedId, input: { dx: 0, fire: false, nova: false, isMobile: false, skinId: `skin_${assignedId}`, shipId: "ship_1", weaponId: "basic", cash: 0 } };
+    hostClients.set(c.peer, clientEntry); connected = true; byId("leaveRoomBtn").disabled = false;
 
     c.on("open", () => {
       c.send({ type: "welcome", playerId: assignedId, hostPeerId: peer.id });
       if (micEnabled && localMicStream) callPeerWithMic(c.peer);
       if (state === "play") rebuildNetPlayers();
       byId("netStatus").textContent = `انضم لاعب (P${assignedId}) — العدد: ${roomPlayerCount()}/${MAX_ROOM_PLAYERS}`;
-      broadcastNet();
-      applyUI();
+      broadcastNet(); applyUI();
     });
-
     c.on("data", (msg) => {
       if (!msg || !msg.type) return;
       if (msg.type === "input") {
         clientEntry.input.dx = Math.max(-1, Math.min(1, Number(msg.data?.dx) || 0));
-        clientEntry.input.fire = Boolean(msg.data?.fire);
-        clientEntry.input.nova = Boolean(msg.data?.nova);
-        clientEntry.input.isMobile = Boolean(msg.data?.isMobile);
+        clientEntry.input.fire = Boolean(msg.data?.fire); clientEntry.input.nova = Boolean(msg.data?.nova); clientEntry.input.isMobile = Boolean(msg.data?.isMobile);
       } else if (msg.type === "guest_loadout" && msg.data) {
         if (typeof msg.data.cash === "number") clientEntry.input.cash = Math.max(0, Math.floor(msg.data.cash));
         if (typeof msg.data.weaponId === "string") clientEntry.input.weaponId = msg.data.weaponId;
+        if (typeof msg.data.shipId === "string") {
+          clientEntry.input.shipId = msg.data.shipId;
+          const pl = players.find((p) => p.id === clientEntry.playerId);
+          if (pl) { const sh = getShip(msg.data.shipId); pl.shipId = sh.id; pl.speed = sh.speed; pl.hp = Math.max(pl.hp, sh.hp); }
+        }
         if (typeof msg.data.skinId === "string") {
           clientEntry.input.skinId = msg.data.skinId;
           const pl = players.find((p) => p.id === clientEntry.playerId);
           if (pl) { const sk = getSkin(msg.data.skinId); pl.skinId = sk.id; pl.color = sk.color; }
         }
         broadcastNet();
-      } else if (msg.type === "restart") {
-        startGame();
-      }
+      } else if (msg.type === "restart") startGame();
     });
-
     c.on("close", () => {
-      hostClients.delete(c.peer);
-      const aud = document.getElementById("aud_" + c.peer);
-      if (aud) aud.remove();
-      if (state === "play") rebuildNetPlayers();
-      connected = hostClients.size > 0;
+      hostClients.delete(c.peer); const aud = document.getElementById("aud_" + c.peer); if (aud) aud.remove();
+      if (state === "play") rebuildNetPlayers(); connected = hostClients.size > 0;
       byId("netStatus").textContent = `غادر لاعب — العدد: ${roomPlayerCount()}/${MAX_ROOM_PLAYERS}`;
-      broadcastNet();
-      applyUI();
+      broadcastNet(); applyUI();
     });
   }
 
   function setupGuestConn(c, targetCode) {
-    guestConn = c; isHost = false; hostPeerId = targetCode;
-    byId("leaveRoomBtn").disabled = false;
+    guestConn = c; isHost = false; hostPeerId = targetCode; byId("leaveRoomBtn").disabled = false;
     if (connectTimer) clearTimeout(connectTimer);
-    connectTimer = setTimeout(() => {
-      if (!connected && guestConn === c) byId("netStatus").textContent = "انتهت مهلة الاتصال — تأكد من الرمز.";
-    }, 12000);
+    connectTimer = setTimeout(() => { if (!connected && guestConn === c) byId("netStatus").textContent = "انتهت مهلة الاتصال — تأكد من الرمز."; }, 12000);
 
     c.on("open", () => {
       if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
-      connected = true;
-      netRoomCash = 0; netRoomOwnedWeapons = ["basic"]; netRoomEquippedWeapon = "basic";
+      connected = true; netRoomCash = 0; netRoomOwnedWeapons = ["basic"]; netRoomEquippedWeapon = "basic";
+      netRoomOwnedShips = ["ship_1"]; netRoomEquippedShip = "ship_1";
       netRoomOwnedSkins = ["skin_1", "skin_2"]; netRoomEquippedSkin = `skin_${guestAssignedId}`;
-      sendGuestLoadout();
-      if (micEnabled && localMicStream) callPeerWithMic(hostPeerId);
-      byId("netStatus").textContent = "تم الاتصال بالغرفة.";
-      applyUI();
+      sendGuestLoadout(); if (micEnabled && localMicStream) callPeerWithMic(hostPeerId);
+      byId("netStatus").textContent = "تم الاتصال بالغرفة."; applyUI();
     });
-
     c.on("data", (msg) => {
       if (!msg || !msg.type) return;
       if (msg.type === "room_full") { resetNetSession("الغرفة ممتلئة (الحد الأقصى 4 لاعبين)."); return; }
       if (msg.type === "welcome") {
         if (typeof msg.playerId === "number") guestAssignedId = msg.playerId;
         if (typeof msg.hostPeerId === "string") hostPeerId = msg.hostPeerId;
-        netRoomEquippedSkin = `skin_${guestAssignedId}`;
-        sendGuestLoadout();
-        applyUI();
-        return;
+        netRoomEquippedSkin = `skin_${guestAssignedId}`; sendGuestLoadout(); applyUI(); return;
       }
       if (msg.type === "snapshot") {
-        const d = msg.data || {};
-        state = d.state || "menu";
+        const d = msg.data || {}; state = d.state || "menu";
         if (d.playStyle === "levels" || d.playStyle === "endless") playStyle = d.playStyle;
-        if (typeof d.stage === "number") stage = d.stage;
-        if (typeof d.stageScore === "number") stageScore = d.stageScore;
-        if (typeof d.stageTarget === "number") stageTarget = d.stageTarget;
+        if (typeof d.stage === "number") stage = d.stage; if (typeof d.stageScore === "number") stageScore = d.stageScore; if (typeof d.stageTarget === "number") stageTarget = d.stageTarget;
         if (d.cashById && typeof d.cashById[guestAssignedId] === "number") netRoomCash = Math.max(0, Math.floor(d.cashById[guestAssignedId]));
         if (typeof d.p1Cash === "number") netHostCash = Math.max(0, Math.floor(d.p1Cash));
         overlay.classList.toggle("hidden", state === "play");
         players = (d.players || []).map((p) => ({ ...p, x: (Number(p.x) || 0.5) * canvas.width, y: (Number(p.y) || 0.85) * canvas.height, speed: 495, lastShot: 0, lastNova: 0, invuln: 0 }));
         enemies = (d.enemies || []).map((e) => ({ ...e, kind: e.kind || "small", baseX: null, phase: 0, x: (Number(e.x) || 0.5) * canvas.width, y: (Number(e.y) || 0) * canvas.height, hp: 1, vy: 0, vrot: 0, reward: 1, pts: 10, id: Math.random() }));
         bullets = (d.bullets || []).map((b) => ({ ...b, x: (Number(b.x) || 0.5) * canvas.width, y: (Number(b.y) || 0.5) * canvas.height, vx: 0, vy: 0, dmg: 1, hitIds: new Set(), owner: 1 }));
-        if (typeof d.best === "number") saveBest(d.best);
-        updateHUD();
-        if (shopOpen) renderShop();
+        if (typeof d.best === "number") saveBest(d.best); updateHUD(); if (shopOpen) renderShop();
       }
     });
-
-    c.on("close", () => { resetNetSession("انقطع الاتصال بالغرفة."); });
-    c.on("error", () => { resetNetSession("حدث خطأ في قناة الاتصال."); });
+    c.on("close", () => resetNetSession("انقطع الاتصال بالغرفة."));
+    c.on("error", () => resetNetSession("حدث خطأ في قناة الاتصال."));
   }
 
   byId("micBtn").addEventListener("click", toggleMic);
-
   byId("createRoomBtn").addEventListener("click", () => {
     if (!window.Peer) { byId("netStatus").textContent = "تعذر تحميل PeerJS."; return; }
-    resetNetSession("جارٍ إنشاء الغرفة...");
-    peer = new Peer();
-    bindPeerAudioIncoming();
-    peer.on("open", (id) => {
-      isHost = true;
-      byId("roomCode").textContent = id;
-      byId("copyCodeBtn").disabled = false;
-      byId("leaveRoomBtn").disabled = false;
-      byId("netStatus").textContent = "الغرفة جاهزة (حتى 4 لاعبين) — أرسل الرمز.";
-      applyUI();
-    });
+    resetNetSession("جارٍ إنشاء الغرفة..."); peer = new Peer(); bindPeerAudioIncoming();
+    peer.on("open", (id) => { isHost = true; byId("roomCode").textContent = id; byId("copyCodeBtn").disabled = false; byId("leaveRoomBtn").disabled = false; byId("netStatus").textContent = "الغرفة جاهزة (حتى 4 لاعبين) — أرسل الرمز."; applyUI(); });
     peer.on("connection", (c) => setupHostClient(c));
     peer.on("error", (e) => { byId("netStatus").textContent = "خطأ إنشاء الغرفة: " + (e?.type || "unknown"); });
   });
-
   byId("copyCodeBtn").addEventListener("click", async () => {
-    const code = byId("roomCode").textContent.trim();
-    if (!code || code === "—") return;
-    try { await navigator.clipboard.writeText(code); byId("netStatus").textContent = "تم نسخ رمز الغرفة."; }
-    catch (_) { byId("netStatus").textContent = "انسخ الرمز يدوياً: " + code; }
+    const code = byId("roomCode").textContent.trim(); if (!code || code === "—") return;
+    try { await navigator.clipboard.writeText(code); byId("netStatus").textContent = "تم نسخ رمز الغرفة."; } catch (_) { byId("netStatus").textContent = "انسخ الرمز يدوياً: " + code; }
   });
-
   byId("joinRoomBtn").addEventListener("click", () => {
-    const code = byId("joinInput").value.trim();
-    if (!code) { byId("netStatus").textContent = "أدخل رمز الغرفة أولاً."; return; }
+    const code = byId("joinInput").value.trim(); if (!code) { byId("netStatus").textContent = "أدخل رمز الغرفة أولاً."; return; }
     if (!window.Peer) { byId("netStatus").textContent = "تعذر تحميل PeerJS."; return; }
-    resetNetSession("جارٍ الاتصال بالغرفة...");
-    peer = new Peer();
-    bindPeerAudioIncoming();
+    resetNetSession("جارٍ الاتصال بالغرفة..."); peer = new Peer(); bindPeerAudioIncoming();
     peer.on("open", () => setupGuestConn(peer.connect(code, { reliable: true }), code));
     peer.on("error", (e) => { byId("netStatus").textContent = "تعذر الاتصال: " + (e?.type || "unknown"); });
   });
-
   byId("leaveRoomBtn").addEventListener("click", () => resetNetSession("تمت مغادرة الغرفة."));
 
   applyUI();
